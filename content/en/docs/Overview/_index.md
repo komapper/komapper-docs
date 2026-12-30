@@ -218,6 +218,7 @@ For the complete working code, see the spring-boot-jdbc and spring-boot-r2dbc pr
 See also [Starters]({{< relref "../Reference/starter" >}}).
 
 Komapper also works with Quarkus.
+The Quarkus integration requires Quarkus 4 and JRE 21 or later.
 See the quarkus-jdbc project in the
 [komapper-examples](https://github.com/komapper/komapper-examples) repository for an example.
 
