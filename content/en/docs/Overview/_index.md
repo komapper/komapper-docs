@@ -12,7 +12,7 @@ Komapper is an ORM library for server-side Kotlin.
 
 To use Komapper, the following prerequisites must be met:
 
-- Kotlin 2.3.21 or later
+- Kotlin 2.4.0 or later
 - JRE 17 or later
 - Gradle 8.2 or later
 
