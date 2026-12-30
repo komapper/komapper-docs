@@ -22,7 +22,7 @@ The instructions here assume you're familiar with basic GitHub workflows.
 
 If you've just spotted something you'd like to change while using the docs, there is a shortcut for you:
 
-1. Click **Edit this page** in the top right hand corner of the page.
+1. Click **Edit page** at the bottom of the page.
 2. If you don't already have an up to date fork of the project repo, 
    you are prompted to get one - click **Fork this repository and propose changes** or 
    **Update your Fork** to get an up to date version of the project to edit.
@@ -32,35 +32,13 @@ If you've just spotted something you'd like to change while using the docs, ther
 
 ## Previewing your changes locally
 
-### Build and run the container
+Install Node.js 22 or later, then run:
 
-The komapper-docs repository includes a
-[Dockerfile](https://docs.docker.com/engine/reference/builder/).
+```bash
+npm ci
+npm run dev
+```
 
-1. Build the docker image:
+Open `http://localhost:4321` in your web browser. The pages are reloaded when you change the source files.
 
-   ```bash
-   docker compose build
-   ```
-
-2. Run the built image:
-
-   ```bash
-   docker compose up
-   ```
-
-3. Open the address `http://localhost:1313` in your web browser to load the
-   komapper-docs site. You can now make changes to the source files, those
-   changes will be live-reloaded in your browser.
-
-### Cleanup
-
-To cleanup your system and delete the container image follow the next steps.
-
-1. Stop Docker Compose with **Ctrl + C**.
-
-2. Remove the produced images
-
-   ```bash
-   docker compose rm
-   ```
+Before you send a pull request, run `npm run build`. It fails if an internal link or an anchor is broken.

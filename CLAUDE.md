@@ -4,75 +4,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the Komapper Documentation project - a Hugo-based static site using the Docsy theme to document Komapper, an ORM library for server-side Kotlin supporting JDBC and R2DBC. The site is deployed at https://www.komapper.org/ and supports bilingual content (English/Japanese).
+The documentation site of Komapper, an ORM library for server-side Kotlin supporting JDBC and R2DBC.
+It is a static site built with Astro and the Starlight theme, in English and Japanese, and deployed at
+https://www.komapper.org/.
 
-## Development Commands
+## Commands
 
 ```bash
-# Local development (preferred method)
-docker compose build
-docker compose up
-# Access at http://localhost:1313
-
-# Version management
-./gradlew updateVersion          # Update version numbers across documentation
-./gradlew prepareRelease         # updateVersion + update the version list in config.toml
-./gradlew archive               # Archive current version (config flags + version list)
-./gradlew debug                 # Show current branch name
-
-# Direct Hugo (requires local Hugo installation)
-hugo server                     # Start development server
-hugo server --buildDrafts      # Include draft content
+npm ci
+npm run dev      # Development server at http://localhost:4321
+npm run build    # Build into dist/; fails on broken internal links and anchors
+npm run release-version -- <komapper> <kotlin> <ksp>  # Update the version numbers for a release
 ```
 
-## Architecture
+Always run `npm run build` before committing.
 
-### Core Components
-- **Hugo**: Static site generator with Docsy theme
-- **Gradle**: Version management and automated content updates
-- **Docker**: Containerized development environment
-- **Netlify**: Hosting with deploy previews for PRs
+## Structure
 
-### Version Management System
-The project maintains multiple versions with sophisticated automation:
-- Version numbers defined in `gradle.properties` (Kotlin, KSP, Komapper)
-- `updateVersion` task automatically updates version references across documentation
-- `prepareRelease` task additionally maintains the `[[params.versions]]` list in `config.toml`
-- Each version gets its own branch and subdomain (e.g., v6-0.komapper.org)
+- `src/content/docs/docs/`: English pages, served under `/docs/`
+- `src/content/docs/ja/docs/`: Japanese pages, served under `/ja/docs/`
+- `src/content/docs/index.mdx`, `src/content/docs/ja/index.mdx`: landing pages
+- `astro.config.mjs`: site settings and the sidebar
+- `src/components/`: overrides of Starlight components (version selector, footer) and `ChildPages`
+- `versions.json`: current versions and the entries of the version selector
+- `public/`: files served as they are, including the hand-written `llms.txt`
 
-### Content Structure
-```
-content/
-├── en/              # English documentation
-└── ja/              # Japanese documentation
-```
+## Writing Pages
 
-## Release Process
+- Change the English and Japanese pages together
+- Give every heading an explicit ID that is the same in both languages: `## Overview {#overview}`
+- Do not change page paths or heading IDs, because other sites link to them
+- Link to other pages with absolute paths: `/docs/reference/entity-class/#overview`, and
+  `/ja/docs/...` from a Japanese page
+- Use `:::note` and `:::caution` for notes and warnings, closed with `:::`
+- When you add a page, add it to the sidebar in `astro.config.mjs` and to `public/llms.txt`
 
-The release is automated by the `release` skill (`.claude/skills/release/SKILL.md`):
-run `/release <komapper-version>`. The underlying steps are:
+## Versions and Releases
 
-### Main Branch Release
-1. Update version numbers in `gradle.properties`
-2. Run `./gradlew prepareRelease` (also updates the version list in `config.toml`)
-3. Commit, create new branch from main, push both
-4. Switch the Netlify production branch to the new branch
-
-### Archive Old Version
-1. In old branch, run `./gradlew archive` (also updates the version list in `config.toml`)
-2. Commit and push
-3. Create subdomain on Netlify (unless automatic deploy subdomains are enabled)
-
-## Important Files
-
-- `config.toml`: Hugo configuration with version and URL settings
-- `gradle.properties`: Version definitions for all dependencies
-- `build.gradle.kts`: Gradle tasks for version management and content updates
-- `content/en/` and `content/ja/`: Bilingual documentation content
-
-## Development Notes
-
-- Always maintain both English and Japanese content when making changes
-- Use Gradle tasks for version updates to ensure consistency across all files
-- Netlify provides automatic deploy previews for pull requests
-- The Docsy theme is managed as a Hugo module dependency
+- Each major.minor version has its own branch, and Netlify serves it. The production site is the latest
+  version branch, so merging to `main` does not change https://www.komapper.org/
+- Branches up to `v8.0` are built with Hugo, and later ones with Starlight
+- To release, use the `release` skill (`.claude/skills/release/SKILL.md`)

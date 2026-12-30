@@ -1,0 +1,47 @@
+---
+// Adds the version selector next to the default theme selector, in both the header and the mobile menu.
+import Default from '@astrojs/starlight/components/ThemeSelect.astro';
+import { docs } from '../../versions.json';
+
+const label = Astro.currentLocale === 'ja' ? 'バージョンの選択' : 'Select version';
+---
+
+<komapper-version-select>
+	<select aria-label={label} autocomplete="off">
+		{docs.map(({ version, url }, index) => <option value={url} selected={index === 0}>{version}</option>)}
+	</select>
+</komapper-version-select>
+<Default />
+
+<script>
+	class VersionSelect extends HTMLElement {
+		connectedCallback() {
+			const select = this.querySelector('select')!;
+			select.addEventListener('change', () => {
+				const url = select.value;
+				// Keep the current version selected when the reader comes back.
+				select.selectedIndex = 0;
+				window.location.href = url;
+			});
+		}
+	}
+	customElements.define('komapper-version-select', VersionSelect);
+</script>
+
+<style>
+	select {
+		border: 0;
+		padding: 0.625rem 0.25rem;
+		background-color: transparent;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+	select:hover {
+		color: var(--sl-color-white);
+	}
+	option {
+		background-color: var(--sl-color-bg-nav);
+		color: var(--sl-color-gray-1);
+	}
+</style>
