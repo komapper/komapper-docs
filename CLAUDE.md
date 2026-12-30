@@ -25,7 +25,7 @@ Always run `npm run build` before committing.
 - `src/content/docs/ja/docs/`: Japanese pages, served under `/ja/docs/`
 - `src/content/docs/index.mdx`, `src/content/docs/ja/index.mdx`: landing pages
 - `astro.config.mjs`: site settings and the sidebar
-- `src/components/`: overrides of Starlight components (version selector, footer) and `ChildPages`
+- `src/components/`: overrides of Starlight components (version selector, footer), and components used in pages, such as `ChildPages` and `Supporters`
 - `versions.json`: current versions and the entries of the version selector
 - `public/`: files served as they are, including the hand-written `llms.txt`
 
