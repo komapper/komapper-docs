@@ -14,12 +14,12 @@ KSPを実行するためには、Gradleビルドスクリプトを次のよう�
 
 ```kotlin
 plugins {
-  id("com.google.devtools.ksp") version "2.3.9"
-  kotlin("jvm") version "2.4.0"
+  id("com.google.devtools.ksp") version "2.3.15"
+  kotlin("jvm") version "2.5.0"
 }
 
 dependencies {
-  val komapperVersion = "7.0.0"
+  val komapperVersion = "8.0.1"
   ksp("org.komapper:komapper-processor:$komapperVersion")
 }
 ```

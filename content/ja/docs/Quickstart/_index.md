@@ -69,8 +69,8 @@ rootProject.name = "komapper-quickstart"
 ```kotlin
 plugins {
     application
-    id("com.google.devtools.ksp") version "2.3.9"
-    kotlin("jvm") version "2.4.0"
+    id("com.google.devtools.ksp") version "2.3.15"
+    kotlin("jvm") version "2.5.0"
 }
 
 application {
@@ -78,7 +78,7 @@ application {
 }
 
 dependencies {
-    val komapperVersion = "7.0.0"
+    val komapperVersion = "8.0.1"
     platform("org.komapper:komapper-platform:$komapperVersion").let {
         implementation(it)
         ksp(it)

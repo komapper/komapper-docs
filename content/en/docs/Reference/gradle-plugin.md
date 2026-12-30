@@ -41,7 +41,7 @@ buildscript {
 
 // Declare the use of the Komapper plugin
 plugins {
-  id("org.komapper.gradle") version "7.0.0"
+  id("org.komapper.gradle") version "8.0.1"
 }
 
 // Configure settings related to the Komapper plugin

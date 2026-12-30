@@ -42,7 +42,7 @@ buildscript {
 
 // Komapperプラグインの利用を宣言する
 plugins {
-  id("org.komapper.gradle") version "7.0.0"
+  id("org.komapper.gradle") version "8.0.1"
 }
 
 // Komapperプラグインに関する設定を行う
