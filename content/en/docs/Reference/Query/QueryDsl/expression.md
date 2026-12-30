@@ -936,6 +936,14 @@ insert into ADDRESS (ADDRESS_ID, STREET, VERSION) values (?, 'STREET 100', 100)
 */
 ```
 
+The value of a string literal is embedded in SQL without being escaped.
+To prevent the value from ending the literal early, an `IllegalArgumentException` is thrown in the following cases:
+
+- the value contains a single quotation (`'`) that is not escaped as two consecutive single quotations (`''`)
+- the value contains a backslash (`\`) and the database is MySQL or MariaDB
+
+Use bind variables for untrusted input.
+
 To use a null literal, call the `nullLiteral` function:
 
 ```kotlin

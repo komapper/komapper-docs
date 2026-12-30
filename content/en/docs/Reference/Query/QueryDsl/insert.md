@@ -456,7 +456,9 @@ returnGeneratedKeys
 : Whether to return the auto-incremented ID value. Default is `true`.
 
 suppressLogging
-: Whether to suppress SQL log output. Default is `false`.
+: Whether to suppress SQL log output.
+Default is `null` to indicate that the value of `suppressLogging` in
+[executionOptions]({{< relref "../../database-config/#executionoptions" >}}) should be used.
 
 Properties explicitly set here will be used in preference to properties with the same name that exist
 in [executionOptions]({{< relref "../../database-config/#executionoptions" >}}).

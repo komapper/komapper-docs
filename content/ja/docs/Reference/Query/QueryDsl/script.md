@@ -48,7 +48,7 @@ queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
 
 suppressLogging
-: SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。
+: SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions]({{< relref "../../database-config/#executionoptions" >}})の`suppressLogging`の値を使うことを示します。
 
 separator
 : SQLステートメントの区切り文字です。デフォルトは`;`です。

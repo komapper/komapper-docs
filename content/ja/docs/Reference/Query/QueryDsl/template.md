@@ -133,7 +133,7 @@ queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
 
 suppressLogging
-: SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。
+: SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions]({{< relref "../../database-config/#executionoptions" >}})の`suppressLogging`の値を使うことを示します。
 
 [executionOptions]({{< relref "../../database-config/#executionoptions" >}})
 の同名プロパティよりもこちらに明示的に設定した値が優先的に利用されます。
@@ -210,7 +210,7 @@ queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
 
 suppressLogging
-: SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。
+: SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions]({{< relref "../../database-config/#executionoptions" >}})の`suppressLogging`の値を使うことを示します。
 
 [executionOptions]({{< relref "../../database-config/#executionoptions" >}})
 の同名プロパティよりもこちらに明示的に設定した値が優先的に利用されます。
@@ -306,6 +306,14 @@ where name = /*^ name */'test'
 ```sql
 where name = 'abc'
 ```
+
+文字列リテラルの値はエスケープされずにSQLに埋め込まれます。
+値によってリテラルが途中で終了することを防ぐため、次の場合は`IllegalArgumentException`がスローされます。
+
+- 2つ連続したシングルクォーテーション（`''`）としてエスケープされていないシングルクォーテーション（`'`）が値に含まれる場合
+- データベースがMySQLまたはMariaDBで、値にバックスラッシュ（`\`）が含まれる場合
+
+信頼できない入力値には[バインド変数ディレクティブ]({{< relref "#sql-template-bind-variable-directive" >}})を使ってください。
 
 ### 埋め込み変数ディレクティブ {#sql-template-embedded-variable-directive}
 
