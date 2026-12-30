@@ -142,6 +142,45 @@ then the value is automatically set in the generated SQL:
 
 If you explicitly call the `eq` function for those properties, the explicit value takes precedence.
 
+### Partial update {#partial-update}
+
+To update only the fields specified in a request, prepare a class that represents unspecified fields as `null`,
+and set the values with the `eqIfNotNull` function.
+You do not need to make the properties of the entity class nullable:
+
+```kotlin
+data class EmployeePatch(
+  val employeeId: Int,
+  val version: Int,
+  val employeeName: String? = null,
+  val managerId: Int? = null,
+)
+
+val patch = EmployeePatch(employeeId = 1, version = 1, employeeName = "test")
+val query: Query<Long> = QueryDsl.update(e).set {
+  e.employeeName eqIfNotNull patch.employeeName
+  e.managerId eqIfNotNull patch.managerId
+}.where {
+  e.employeeId eq patch.employeeId
+  e.version eq patch.version
+}
+/*
+update EMPLOYEE as t0_ set EMPLOYEE_NAME = ?, VERSION = VERSION + 1 where t0_.EMPLOYEE_ID = ? and t0_.VERSION = ?
+*/
+```
+
+When you use the `set` function, the value of the property annotated with `@KomapperVersion` is incremented,
+but optimistic locking is not checked.
+Compare the version in the `where` function as shown above, and check whether the returned number of updated rows is `0`.
+If it is `0`, the row does not exist or has been updated by another process.
+
+If all the values are `null`, the query behaves as follows:
+
+- If the entity has properties annotated with `@KomapperVersion` or `@KomapperUpdatedAt`, only those properties are updated.
+- Otherwise, no SQL is issued and `0` is returned.
+
+The `eqIfNotNull` function cannot update a column to `null`. To do so, use the `eq` function.
+
 ## where {#update-where}
 
 To update rows that match specific criteria, call the `where` function:
