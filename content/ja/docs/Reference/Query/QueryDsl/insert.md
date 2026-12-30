@@ -437,7 +437,7 @@ returnGeneratedKeys
 : AUTO INCREMENTされたIDの値を返すかどうかです。デフォルトは`true`です。
 
 suppressLogging
-: SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。
+: SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions]({{< relref "../../database-config/#executionoptions" >}})の`suppressLogging`の値を使うことを示します。
 
 [executionOptions]({{< relref "../../database-config/#executionoptions" >}})
 の同名プロパティよりもこちらに明示的に設定した値が優先的に利用されます。

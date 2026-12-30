@@ -270,6 +270,19 @@ select t0_.DEPARTMENT_ID, t0_.DEPARTMENT_NO, t0_.DEPARTMENT_NAME, t0_.LOCATION, 
 */
 ```
 
+Search criteria that contain the OR predicate are enclosed in parentheses before they are concatenated.
+
+```kotlin
+val d = Meta.bostonOnly
+val query = QueryDsl.from(d).where {
+  d.departmentNo eq 10
+  or { d.departmentNo eq 20 }
+}
+/*
+select t0_.DEPARTMENT_ID, t0_.DEPARTMENT_NO, t0_.DEPARTMENT_NAME, t0_.LOCATION, t0_.VERSION from DEPARTMENT as t0_ where t0_.LOCATION = ? and (t0_.DEPARTMENT_NO = ? or (t0_.DEPARTMENT_NO = ?))
+*/
+```
+
 This feature is valid even if the defined metamodel is the target of the join.
 
 ```kotlin

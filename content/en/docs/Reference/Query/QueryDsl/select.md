@@ -734,7 +734,9 @@ queryTimeoutSeconds
 : Query timeout in seconds. Default is `null` to indicate that the driver value should be used.
 
 suppressLogging
-: Whether to suppress SQL log output. Default is `false`.
+: Whether to suppress SQL log output.
+Default is `null` to indicate that the value of `suppressLogging` in
+[executionOptions]({{< relref "../../database-config/#executionoptions" >}}) should be used.
 
 Properties explicitly set here will be used in preference to properties with the same name that exist 
 in [executionOptions]({{< relref "../../database-config/#executionoptions" >}}).

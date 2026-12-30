@@ -263,6 +263,19 @@ select t0_.DEPARTMENT_ID, t0_.DEPARTMENT_NO, t0_.DEPARTMENT_NAME, t0_.LOCATION, 
 */
 ```
 
+OR演算子を含む検索条件は、括弧で囲まれてから連結されます。
+
+```kotlin
+val d = Meta.bostonOnly
+val query = QueryDsl.from(d).where {
+  d.departmentNo eq 10
+  or { d.departmentNo eq 20 }
+}
+/*
+select t0_.DEPARTMENT_ID, t0_.DEPARTMENT_NO, t0_.DEPARTMENT_NAME, t0_.LOCATION, t0_.VERSION from DEPARTMENT as t0_ where t0_.LOCATION = ? and (t0_.DEPARTMENT_NO = ? or (t0_.DEPARTMENT_NO = ?))
+*/
+```
+
 defineしたメタモデルを結合先としてクエリに含めた場合もこの機能は有効です。
 
 ```kotlin

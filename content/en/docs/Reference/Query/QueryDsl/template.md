@@ -135,7 +135,9 @@ queryTimeoutSeconds
 : Query timeout in seconds. Default is `null` to indicate that the driver value should be used.
 
 suppressLogging
-: Whether to suppress SQL log output. Default is `false`.
+: Whether to suppress SQL log output.
+Default is `null` to indicate that the value of `suppressLogging` in
+[executionOptions]({{< relref "../../database-config/#executionoptions" >}}) should be used.
 
 Properties explicitly set here will be used in preference to properties with the same name that exist
 in [executionOptions]({{< relref "../../database-config/#executionoptions" >}}).
@@ -216,7 +218,9 @@ queryTimeoutSeconds
 : Query timeout in seconds. Default is `null` to indicate that the driver value should be used.
 
 suppressLogging
-: Whether to suppress SQL log output. Default is `false`.
+: Whether to suppress SQL log output.
+Default is `null` to indicate that the value of `suppressLogging` in
+[executionOptions]({{< relref "../../database-config/#executionoptions" >}}) should be used.
 
 Properties explicitly set here will be used in preference to properties with the same name that exist
 in [executionOptions]({{< relref "../../database-config/#executionoptions" >}}).
@@ -326,6 +330,14 @@ Finally, the above template is converted to SQL as follows:
 ```sql
 where name = 'abc'
 ```
+
+The value of a string literal is embedded in SQL without being escaped.
+To prevent the value from ending the literal early, an `IllegalArgumentException` is thrown in the following cases:
+
+- the value contains a single quotation (`'`) that is not escaped as two consecutive single quotations (`''`)
+- the value contains a backslash (`\`) and the database is MySQL or MariaDB
+
+Use [bind variable directives]({{< relref "#sql-template-bind-variable-directive" >}}) for untrusted input.
 
 ### Embedded variable directives {#sql-template-embedded-variable-directive}
 

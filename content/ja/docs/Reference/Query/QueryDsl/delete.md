@@ -173,7 +173,7 @@ queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
 
 suppressLogging
-: SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。
+: SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions]({{< relref "../../database-config/#executionoptions" >}})の`suppressLogging`の値を使うことを示します。
 
 suppressOptimisticLockException
 : 楽観的ロックの取得に失敗した場合に`OptimisticLockException`のスローを抑制するかどうかです。デフォルトは`false`です。
