@@ -15,8 +15,9 @@ function handler(event) {
 	}
 
 	// `/docs` -> `/docs/`. The leading slashes are reduced to one, because browsers read `//host` and `/\host`
-	// as another site.
-	const location = '/' + uri.replace(/^[/\\]+/, '') + '/';
+	// as another site. They also ignore control characters, so these are removed first.
+	const path = uri.replace(/[\x00-\x1f\x7f]/g, '').replace(/^[/\\]+/, '');
+	const location = path === '' ? '/' : '/' + path + '/';
 	return {
 		statusCode: 301,
 		statusDescription: 'Moved Permanently',

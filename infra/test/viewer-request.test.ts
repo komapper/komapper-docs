@@ -32,7 +32,8 @@ test('the redirect keeps the query string', () => {
 });
 
 test('the redirect never leaves the site', () => {
-	for (const uri of ['//localhost', '/\\localhost', '///localhost/docs']) {
-		assert.match(run(uri).headers.location.value, /^\/[^/\\]/);
+	for (const uri of ['//localhost', '/\\localhost', '///localhost/docs', '/\t/localhost', '/\r\n\\localhost', '']) {
+		const { value } = run(uri).headers.location;
+		assert.equal(new URL(value, 'https://site.invalid/').origin, 'https://site.invalid');
 	}
 });

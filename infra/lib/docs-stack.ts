@@ -7,6 +7,9 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
 const repository = 'komapper/komapper-docs';
+// The numeric IDs never change and are never reused, unlike the names.
+const repositoryId = '363874833';
+const repositoryOwnerId = '81065639';
 
 export class DocsStack extends Stack {
 	constructor(scope: Construct, id: string, props?: StackProps) {
@@ -17,6 +20,11 @@ export class DocsStack extends Stack {
 			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
 			encryption: s3.BucketEncryption.S3_MANAGED,
 			enforceSSL: true,
+			// Overwritten and deleted files can be restored for 30 days. The deploy role cannot delete old versions.
+			versioned: true,
+			lifecycleRules: [
+				{ noncurrentVersionExpiration: Duration.days(30), expiredObjectDeleteMarker: true },
+			],
 			removalPolicy: RemovalPolicy.RETAIN,
 		});
 
@@ -61,6 +69,8 @@ export class DocsStack extends Stack {
 				StringEquals: {
 					'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
 					'token.actions.githubusercontent.com:sub': `repo:${repository}:ref:refs/heads/main`,
+					'token.actions.githubusercontent.com:repository_id': repositoryId,
+					'token.actions.githubusercontent.com:repository_owner_id': repositoryOwnerId,
 				},
 			}),
 			maxSessionDuration: Duration.hours(1),

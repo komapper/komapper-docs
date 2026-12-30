@@ -3,6 +3,7 @@
 An [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html) app that creates the `KomapperDocs` stack in `us-east-1`:
 
 - **S3 bucket**: holds the built files. It is private and is kept even if the stack is deleted.
+  Overwritten and deleted files can be restored for 30 days.
 - **CloudFront distribution**: serves the bucket over HTTPS. A CloudFront Function (`lib/viewer-request.js`)
   reads `/docs/` from `/docs/index.html` and redirects `/docs` to `/docs/`.
 - **IAM role for GitHub Actions**: can update the bucket and the CloudFront cache, only from the `main` branch.
@@ -24,32 +25,42 @@ npx cdk synth   # Generate the CloudFormation template without an AWS account
 
 Use an AWS account dedicated to the site, and a user or role with administrator access to it.
 
-1. Sign in with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-authentication.html), then
-   check that the account is the right one:
+1. Build the site and install the CDK **before signing in to AWS**, so that the install and build scripts of npm
+   packages do not run with administrator access:
 
    ```bash
+   (cd .. && npm ci && npm run build)
+   npm ci
+   ```
+
+2. Sign in with [`aws login`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html), which
+   gives temporary credentials. Do not create access keys. Then check that the account is the right one:
+
+   ```bash
+   aws login
    aws sts get-caller-identity
    ```
 
-2. Prepare the account for CDK. This is needed once for each account and region.
+3. Prepare the account for CDK. This is needed once for each account and region.
 
    ```bash
    npx cdk bootstrap aws://<ACCOUNT_ID>/us-east-1
    ```
 
-3. Review the changes, then deploy. Creating the distribution takes several minutes.
+4. Review the changes, then deploy. Creating the distribution takes several minutes.
 
    ```bash
    npx cdk diff
    npx cdk deploy
    ```
 
-4. Upload the site to the bucket shown as `BucketName` in the outputs, then open `SiteUrl`.
+5. Upload the site to the bucket shown as `BucketName` in the outputs, then open `SiteUrl`.
 
    ```bash
-   (cd .. && npm ci && npm run build)
    aws s3 sync ../dist s3://<BucketName>
    ```
+
+6. Sign out with `aws logout`.
 
 For later changes, review `npx cdk diff` before each `npx cdk deploy`.
 
