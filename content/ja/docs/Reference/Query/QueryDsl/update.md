@@ -135,6 +135,43 @@ val query: Query<Long> = QueryDsl.update(e).set {
 - `@KomapperVersion`
 - `@KomapperUpdatedAt`
 
+### 部分更新 {#partial-update}
+
+リクエストで指定された項目だけを更新するには、未指定の項目を`null`で表すクラスを用意し、`eqIfNotNull`で値を設定します。
+エンティティクラスのプロパティをnull許容にする必要はありません。
+
+```kotlin
+data class EmployeePatch(
+  val employeeId: Int,
+  val version: Int,
+  val employeeName: String? = null,
+  val managerId: Int? = null,
+)
+
+val patch = EmployeePatch(employeeId = 1, version = 1, employeeName = "test")
+val query: Query<Long> = QueryDsl.update(e).set {
+  e.employeeName eqIfNotNull patch.employeeName
+  e.managerId eqIfNotNull patch.managerId
+}.where {
+  e.employeeId eq patch.employeeId
+  e.version eq patch.version
+}
+/*
+update EMPLOYEE as t0_ set EMPLOYEE_NAME = ?, VERSION = VERSION + 1 where t0_.EMPLOYEE_ID = ? and t0_.VERSION = ?
+*/
+```
+
+`set`を使う場合、`@KomapperVersion`で注釈されたプロパティの値は加算されますが、楽観的排他制御の検査は行われません。
+上の例のように`where`でバージョンを比較し、戻り値の更新件数が`0`かどうかを確認してください。
+`0`の場合は、行が存在しないか、他の処理によって更新されています。
+
+すべての値が`null`の場合は次のように動作します。
+
+- `@KomapperVersion`または`@KomapperUpdatedAt`で注釈されたプロパティがあれば、そのプロパティだけを更新します。
+- どちらもなければ、SQLを発行せずに`0`を返します。
+
+`eqIfNotNull`では、カラムの値を`null`に更新することはできません。`null`に更新するには`eq`を使ってください。
+
 ## where {#update-where}
 
 任意の条件にマッチする行を更新するには`where`を呼び出します。
