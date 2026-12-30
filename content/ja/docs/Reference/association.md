@@ -22,9 +22,9 @@ Association APIは実験的な機能です。
 利用するには、以下のコードをGradleのビルドスクリプトに追加してください。
 
 ```kotlin
-tasks {
-    withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions.freeCompilerArgs += listOf("-opt-in=org.komapper.annotation.KomapperExperimentalAssociation")
+kotlin {
+    compilerOptions {
+        optIn.add("org.komapper.annotation.KomapperExperimentalAssociation")
     }
 }
 ```
@@ -212,7 +212,7 @@ for (department in store.departments()) {
 }
 ```
 
-### context receiverを使った走査のコード {#example-navigation-code-using-context-receiver}
+### context parameterを使った走査のコード {#example-navigation-code-using-context-receiver}
 
 [komapper.enableEntityStoreContext]({{< relref "annotation-processing/#komapperenableentitystorecontext" >}})
 オプションを有効にすると、`EntityStore`の引数を明示的に渡す必要がなくなるのでより簡潔に関連オブジェクトを走査できます。

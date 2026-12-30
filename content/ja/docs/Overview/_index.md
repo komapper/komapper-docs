@@ -333,3 +333,4 @@ KomapperはJDBCとR2DBCの両方で以下のデータベースをサポートし
 * [クイックスタート]({{< relref "../Quickstart" >}})
 * [サンプルアプリケーション]({{< relref "../Examples" >}})
 * [リファレンス]({{< relref "../Reference" >}})
+* [移行ガイド](https://github.com/komapper/komapper/wiki)（英語）: 以前のメジャーバージョンからアップグレードする場合に参照してください

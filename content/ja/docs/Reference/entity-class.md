@@ -411,6 +411,40 @@ val query: Query<List<Address>> = QueryDsl.fromTemplate(sql).selectAsAddress()
 [アノテーションプロセッシングのオプション]({{< relref "annotation-processing#options" >}})も参照ください。
 
 
+### @KomapperProjectionDef
+
+クエリの結果をデータクラスへ射影することを、そのクラスにアノテーションを付与せずに有効にします。
+エンティティではないクラスや、別モジュールで定義されたDTOのように変更できないクラスへ射影したい場合に便利です。
+
+```kotlin
+data class DepartmentDto(
+  val departmentName: String,
+  val employeeCount: Long,
+)
+
+@KomapperProjectionDef(DepartmentDto::class)
+object DepartmentDtoDef
+```
+
+`projection`プロパティには射影先のクラスを指定します。射影先のクラスはデータクラスでなければいけません。
+
+`function`プロパティには生成される拡張関数の名前を指定できます。
+指定しない場合、`selectAsDepartmentDto`のように`selectAs + 射影先のクラスの単純名`となります。
+拡張関数は、`@KomapperProjection`によって生成されるものと同じように利用できます。
+
+```kotlin
+val d = Meta.department
+val e = Meta.employee
+
+val query: Query<List<DepartmentDto>> = QueryDsl.from(d)
+    .innerJoin(e) { d.departmentId eq e.departmentId }
+    .groupBy(d.departmentName)
+    .selectAsDepartmentDto(
+        departmentName = d.departmentName,
+        employeeCount = count(e.employeeId),
+    )
+```
+
 ## プロパティに付与するアノテーション一覧 {#annotation-list-for-property}
 
 ここで説明するアノテーションは全て`org.komapper.annotation`パッケージに属します。

@@ -1022,8 +1022,8 @@ from
     EMPLOYEE as t0_ 
 where 
     t0_.SALARY >= ?
-    t0_.EMPLOYEE_NAME ~ ?
-    t0_.EMPLOYEE_NAME !~ ?
+    and t0_.EMPLOYEE_NAME ~ ?
+    and t0_.EMPLOYEE_NAME !~ ?
 order by
     t0_.EMPLOYEE_NAME
 */
@@ -1090,8 +1090,8 @@ from
     EMPLOYEE as t0_ 
 where 
     t0_.SALARY >= ?
-    t0_.EMPLOYEE_NAME ~ ?
-    t0_.EMPLOYEE_NAME !~ ?
+    and t0_.EMPLOYEE_NAME ~ ?
+    and t0_.EMPLOYEE_NAME !~ ?
 order by
     t0_.EMPLOYEE_NAME
 */

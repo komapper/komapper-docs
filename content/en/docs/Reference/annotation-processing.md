@@ -142,22 +142,10 @@ val metamodels: List<EntityMetamodel<*, *, *>> = EntityMetamodels.list(Meta)
 Whether to enable the `EntityStore` context.
 The default value is `false`.
 
-If this option is set to `true`, the Komapper`s annotation processor will generate code for 
-the [Association API]({{< relref "association" >}}) that uses the [context receiver](https://kotlinlang.org/docs/whatsnew1620.html#prototype-of-context-receivers-for-kotlin-jvm).
+If this option is set to `true`, the Komapper's annotation processor will generate code for 
+the [Association API]({{< relref "association" >}}) that uses [context parameters](https://kotlinlang.org/docs/context-parameters.html).
 
-See also [Navigation code using context receiver]({{< relref "association#example-navigation-code-using-context-receiver" >}}).
-
-{{< alert title="Note" >}}
-To enable this option, add the following code to your Gradle build script:
-
-```kotlin
-tasks {
-    withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions.freeCompilerArgs += listOf("-Xcontext-receivers")
-    }
-}
-```
-{{< /alert >}}
+See also [Navigation code using context parameters]({{< relref "association#example-navigation-code-using-context-receiver" >}}).
 
 ### komapper.enableEntityProjection
 
