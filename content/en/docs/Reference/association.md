@@ -23,9 +23,9 @@ The Association API is an experimental feature.
 To use it, add the following code to your Gradle build script:
 
 ```kotlin
-tasks {
-    withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions.freeCompilerArgs += listOf("-opt-in=org.komapper.annotation.KomapperExperimentalAssociation")
+kotlin {
+    compilerOptions {
+        optIn.add("org.komapper.annotation.KomapperExperimentalAssociation")
     }
 }
 ```
@@ -213,7 +213,7 @@ for (department in store.departments()) {
 }
 ```
 
-### Navigation code using context receiver {#example-navigation-code-using-context-receiver}
+### Navigation code using context parameters {#example-navigation-code-using-context-receiver}
 
 Enabling the [komapper.enableEntityStoreContext]({{< relref "annotation-processing/#komapperenableentitystorecontext" >}})
 option allows more concise navigation of association objects 

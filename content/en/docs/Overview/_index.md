@@ -352,3 +352,4 @@ supported versions and data type mappings.
 * [Quickstart]({{< relref "../Quickstart" >}}): Get started with Komapper
 * [Examples]({{< relref "../Examples" >}}): Check out some example code!
 * [Reference]({{< relref "../Reference" >}}): Learn about each feature in detail
+* [Migration guides](https://github.com/komapper/komapper/wiki): Upgrade from an earlier major version of Komapper
