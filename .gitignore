@@ -1,14 +1,9 @@
 .idea
-public/
-resources/
+.astro/
+dist/
 node_modules/
-tech-doc-hugo
 
-# Ignore Gradle project-specific cache directory
-.gradle
+# Netlify CLI
+.netlify
 
-# Ignore Gradle build output directory
-build
-
-/.hugo_build.lock
 /.claude/settings.local.json

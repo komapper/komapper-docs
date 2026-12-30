@@ -1,0 +1,22 @@
+---
+// Lists the pages directly under the current section, in sidebar order.
+import { LinkCard } from '@astrojs/starlight/components';
+import { getCollection } from 'astro:content';
+
+const { id, sidebar } = Astro.locals.starlightRoute;
+const sectionPath = `/${id}/`;
+
+type Entry = (typeof sidebar)[number];
+const hrefs = (entries: Entry[]): string[] =>
+	entries.flatMap((entry) => (entry.type === 'link' ? [entry.href] : hrefs(entry.entries)));
+const order = hrefs(sidebar);
+// A section page is not in the sidebar, so it takes the position of its first descendant.
+const position = (path: string) => order.findIndex((href) => href.startsWith(path));
+
+const children = (await getCollection('docs'))
+	.map((page) => ({ path: `/${page.id}/`, title: page.data.title, description: page.data.description }))
+	.filter(({ path }) => path.startsWith(sectionPath) && /^[^/]+\/$/.test(path.slice(sectionPath.length)))
+	.sort((a, b) => position(a.path) - position(b.path));
+---
+
+{children.map(({ path, title, description }) => <LinkCard href={path} title={title} description={description} />)}

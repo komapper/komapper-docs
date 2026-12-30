@@ -1,0 +1,37 @@
+---
+title: Welcome to Komapper
+description: Kotlin ORM for JDBC and R2DBC
+template: splash
+hero:
+  tagline: Simplify database access for server-side Kotlin!
+  image:
+    file: ../../assets/logo.svg
+    alt: Komapper
+  actions:
+    - text: Documentation
+      link: /docs/
+      icon: right-arrow
+    - text: Repository
+      link: https://github.com/komapper/komapper
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Supporters from '@components/Supporters.astro';
+
+Komapper is an ORM library for server-side Kotlin.
+
+<CardGrid>
+	<Card title="JDBC & R2DBC support!" icon="seti:db">
+		Komapper provides almost the same APIs for both JDBC and R2DBC.
+	</Card>
+	<Card title="Contributions welcome!" icon="github">
+		We do a [Pull Request](https://github.com/komapper/komapper/pulls) contributions workflow on **GitHub**. New users are always welcome!
+	</Card>
+	<Card title="Follow us on X!" icon="x.com">
+		For announcement of latest features etc., follow [@komapper](https://x.com/komapper).
+	</Card>
+</CardGrid>
+
+<Supporters />

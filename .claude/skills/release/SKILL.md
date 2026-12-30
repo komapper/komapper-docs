@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release a new version of the Komapper documentation site. Performs the main-branch release (version bumps, config.toml updates, new version branch), archives the previous version branch, and updates the Netlify configuration. Use when asked to release the docs for a new Komapper version, e.g. "/release 6.2.0".
+description: Release a new version of the Komapper documentation site. Performs the main-branch release (version bumps, version selector update, new version branch), archives the previous version branch, and updates the Netlify configuration. Use when asked to release the docs for a new Komapper version, e.g. "/release 6.2.0".
 ---
 
 # Komapper docs release
@@ -12,8 +12,8 @@ Releases a new version of https://www.komapper.org/ following the process descri
 **Derived values** (compute these up front and use them consistently):
 
 - `NEW_BRANCH`: `v` + major.minor of the Komapper version (`6.2.0` → `v6.2`).
-- `OLD_BRANCH`: the version at the top of the `[[params.versions]]` list in `config.toml` on main
-  (the uncommented entry whose url is `https://www.komapper.org/`), e.g. `v6.1`.
+- `OLD_BRANCH`: the version at the top of the `docs` list in `versions.json` on main
+  (the entry whose url is `https://www.komapper.org/`), e.g. `v6.1`.
 - `OLD_SUBDOMAIN`: `OLD_BRANCH` with `.` replaced by `-`, plus the domain, e.g. `v6-1.komapper.org`.
 
 **Netlify site**: name `komapper`, site_id `ec21695f-242f-43af-8a30-2d13a84f0637`
@@ -32,18 +32,15 @@ Releases a new version of https://www.komapper.org/ following the process descri
 - Fetch `https://raw.githubusercontent.com/komapper/komapper/v<VERSION>/gradle/libs.versions.toml`
   and read `kotlin = "..."` and `ksp = "..."` from the `[versions]` section.
 - If the tag does not exist yet, show the user what you found and ask for the Kotlin/KSP versions.
-- Update `gradle.properties`: `kotlinVersion`, `kspVersion`, `komapperVersion`.
 
 ## 3. Release on main
 
-1. Run `./gradlew prepareRelease`. This updates version references in the content files and,
-   in `config.toml`: `version`, `github_branch`, and the `[[params.versions]]` list
-   (inserts `NEW_BRANCH` at the top, moves `OLD_BRANCH` to its subdomain URL).
-2. Review `git diff` and confirm it has the expected shape (compare with the previous
-   release commit, e.g. `git show <previous "Release vX.Y" commit> --stat`):
-   - `gradle.properties`: the three version numbers.
-   - `config.toml`: `version` and `github_branch` are `NEW_BRANCH`; list updated as described above.
-   - The six content files (en/ja Quickstart, annotation-processing, gradle-plugin) show the new versions.
+1. Run `npm ci`, then `npm run release-version -- <VERSION> <KOTLIN> <KSP>`. This updates the version numbers
+   in the pages and in `versions.json`. For a new major.minor version it also inserts `NEW_BRANCH`
+   at the top of the `docs` list in `versions.json` and moves `OLD_BRANCH` to its subdomain URL.
+2. Run `npm run build`, then review `git diff` and confirm it has the expected shape:
+   - `versions.json`: the three version numbers, and the `docs` list updated as described above.
+   - The six pages (en/ja `quickstart`, `annotation-processing`, `gradle-plugin`) show the new versions.
    Show the user a short diff summary. If anything looks wrong, stop before committing.
 3. Commit on main with message `Release <NEW_BRANCH>`, e.g. `Release v6.2`
    (same style as previous release commits).
@@ -57,7 +54,8 @@ Releases a new version of https://www.komapper.org/ following the process descri
 1. `netlify api getSite --data '{"site_id": "..."}'` — note `build_settings.repo_branch`
    (should be `OLD_BRANCH`) and `build_settings.allowed_branches`.
 2. Update `repo_branch` to `NEW_BRANCH` by sending the FULL repo payload
-   (the only shape that works — verified during the v7.0 release, June 2026):
+   (the only shape that works — verified during the v7.0 release, June 2026). `cmd` and `dir` are for the
+   Hugo-based version branches; `netlify.toml` overrides them on the branches built with Starlight:
 
    ```
    netlify api updateSite --data '{"site_id": "ec21695f-242f-43af-8a30-2d13a84f0637", "body": {"repo": {"provider": "github", "installation_id": 19700619, "repo_path": "komapper/komapper-docs", "repo_url": "https://github.com/komapper/komapper-docs", "repo_branch": "<NEW_BRANCH>", "allowed_branches": [], "cmd": "cd themes/docsy && git submodule update -f --init && cd ../.. && hugo", "dir": "public"}}}'
@@ -86,24 +84,24 @@ Releases a new version of https://www.komapper.org/ following the process descri
 
 ## 5. Archive the old branch
 
-1. `git checkout OLD_BRANCH` (pull if it tracks a remote branch).
-2. Run `./gradlew archive`. This sets `archived_version = true`, `algolia_docsearch = false`,
-   `offlineSearch = true`, uncomments the `latest` entry in the versions list, and moves
-   `OLD_BRANCH` to its subdomain URL.
+The steps depend on what `OLD_BRANCH` is built with.
 
-   Note: version branches older than v7.0 carry a pre-automation `archive` task that does
-   NOT update the `[[params.versions]]` list — there, the uncomment-`latest` and
-   move-to-subdomain edits in `config.toml` must be made manually. This only matters when
-   re-archiving such an old branch.
-3. Review `git diff` (compare with the previous `Archive vX.Y` commit), then commit with
-   message `Archive vX.Y` and push.
-4. `git checkout main`.
+- **v8.0 and older (Hugo, has `config.toml`)**:
+  1. `git checkout OLD_BRANCH` (pull if it tracks a remote branch).
+  2. Run `./gradlew archive`. This sets `archived_version = true`, `algolia_docsearch = false`,
+     `offlineSearch = true`, uncomments the `latest` entry in the versions list, and moves
+     `OLD_BRANCH` to its subdomain URL. Version branches older than v7.0 carry an `archive` task that does
+     NOT update the `[[params.versions]]` list, so edit it manually there.
+  3. Review `git diff` (compare with the previous `Archive vX.Y` commit), then commit with
+     message `Archive vX.Y` and push.
+  4. `git checkout main`.
+- **v8.1 and later (Starlight, has `versions.json`)**: there is no archive step yet. Stop and ask the user.
 
 ## 6. Old-version subdomain
 
 - Automatic deploy subdomains are enabled (`branch_deploy_custom_domain = "komapper.org"`,
   verified June 2026): every branch deploy is served at `<branch-slug>.komapper.org`, and
-  branch `v6.1` slugifies to `v6-1`, matching the URL scheme used in `config.toml`.
+  branch `v6.1` slugifies to `v6-1`, matching the URL scheme used in `versions.json`.
   So no action is needed — just check that `https://OLD_SUBDOMAIN/` resolves after the
   `OLD_BRANCH` branch deploy finishes.
 - Fallback if `branch_deploy_custom_domain` is no longer set: the user must add the subdomain

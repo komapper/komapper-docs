@@ -1,0 +1,161 @@
+---
+// Lists the Open Collective supporters. The official banner is an iframe with a fixed white background,
+// so this component renders the public member list itself to follow the color theme.
+const t =
+	Astro.currentLocale === 'ja'
+		? {
+				organizations: 'Komapperをサポートしている組織',
+				individuals: 'Komapperをサポートしている個人',
+				contribute: 'Open Collectiveで支援する',
+			}
+		: {
+				organizations: 'Organizations supporting Komapper',
+				individuals: 'Individuals supporting Komapper',
+				contribute: 'Contribute on Open Collective',
+			};
+---
+
+<komapper-supporters class="not-content">
+	<section data-type="ORGANIZATION" hidden>
+		<h2>{t.organizations}</h2>
+		<ul></ul>
+	</section>
+	<section data-type="USER" hidden>
+		<h2>{t.individuals}</h2>
+		<ul></ul>
+	</section>
+	<p><a href="https://opencollective.com/komapper">{t.contribute}</a></p>
+</komapper-supporters>
+
+<script>
+	interface Member {
+		type: string;
+		role: string;
+		totalAmountDonated: number;
+		name: string;
+		profile: string;
+		image: string | null;
+	}
+
+	const origin = 'https://opencollective.com/';
+
+	function createItem({ name, profile, image }: Member): HTMLLIElement {
+		const icon = document.createElement('span');
+		icon.className = 'icon';
+		icon.textContent = [...name][0] ?? '';
+		if (image?.startsWith('https://')) {
+			// The initial stays if the image is unavailable.
+			const img = document.createElement('img');
+			img.src = image;
+			img.alt = '';
+			img.addEventListener('load', () => icon.replaceChildren(img), { once: true });
+		}
+		const label = document.createElement('span');
+		label.className = 'name';
+		label.textContent = name;
+
+		const link = document.createElement('a');
+		link.href = profile;
+		link.title = name;
+		link.rel = 'nofollow noopener';
+		link.append(icon, label);
+		const item = document.createElement('li');
+		item.append(link);
+		return item;
+	}
+
+	class Supporters extends HTMLElement {
+		async connectedCallback() {
+			// Without the list, the link to Open Collective is still shown.
+			const response = await fetch(`${origin}komapper/members/all.json`).catch(() => undefined);
+			if (!response?.ok) return;
+			const members: Member[] = await response.json();
+			// A member has one entry for each role and tier.
+			const backers = new Map(
+				members
+					.filter(({ role, profile }) => role === 'BACKER' && profile.startsWith(origin))
+					.map((member) => [member.profile, member]),
+			);
+			const sorted = [...backers.values()].sort((a, b) => b.totalAmountDonated - a.totalAmountDonated);
+			for (const section of this.querySelectorAll('section')) {
+				const items = sorted.filter(({ type }) => type === section.dataset.type).map(createItem);
+				section.querySelector('ul')!.replaceChildren(...items);
+				section.hidden = items.length === 0;
+			}
+		}
+	}
+	customElements.define('komapper-supporters', Supporters);
+</script>
+
+<style>
+	komapper-supporters {
+		display: block;
+		margin-top: 3rem;
+		text-align: center;
+	}
+	section {
+		margin-bottom: 2.5rem;
+	}
+	h2 {
+		margin-bottom: 1.25rem;
+		font-size: var(--sl-text-xl);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+		padding: 0;
+		list-style: none;
+	}
+	p a {
+		color: var(--sl-color-text-accent);
+	}
+
+	/* The items are created by the script, so they do not get the scoped class. */
+	ul :global(a) {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		width: 7rem;
+		font-size: var(--sl-text-xs);
+		text-decoration: none;
+		color: var(--sl-color-gray-2);
+	}
+	ul :global(a:hover) {
+		color: var(--sl-color-text-accent);
+	}
+	ul :global(.icon) {
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: 50%;
+		background-color: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+		font-size: var(--sl-text-xl);
+	}
+	/* Logos are often dark on a transparent background, so they need a light one in both themes. */
+	ul :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background-color: #fff;
+	}
+	section[data-type='ORGANIZATION'] ul :global(a) {
+		width: 10rem;
+		font-size: var(--sl-text-sm);
+	}
+	section[data-type='ORGANIZATION'] ul :global(.icon) {
+		width: 5rem;
+		height: 5rem;
+		border-radius: 0.75rem;
+	}
+	ul :global(.name) {
+		overflow-wrap: anywhere;
+	}
+</style>
