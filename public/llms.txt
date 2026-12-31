@@ -46,6 +46,7 @@ Komapper provides a modern approach to database access in Kotlin applications. I
 ## Integration
 
 - [Spring Boot Starter](https://www.komapper.org/docs/reference/starter/): Auto-configuration for Spring Boot
+- [Quarkus](https://www.komapper.org/docs/reference/quarkus/): Extension for Quarkus
 - [Gradle Plugin](https://www.komapper.org/docs/reference/gradle-plugin/): Generate entities from database schemas
 
 ## Optional
