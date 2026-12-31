@@ -49,5 +49,6 @@ Always run `npm run build` before committing.
 - Merging to `main` publishes the site at https://www.komapper.org/ (the `deploy` job in `.github/workflows/build.yml`).
   Do not merge pages about unreleased features
 - `main` always has the latest version. The last version of each older major version is in `archive/`
-- The version branches, such as `v8.0`, are from the time of Netlify and are no longer used
+- The version branches, such as `v8.0`, are from the time of Netlify. Do not change or delete them: they are kept for
+  going back (see `infra/README.md`)
 - To release, use the `release` skill (`.claude/skills/release/SKILL.md`)

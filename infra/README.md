@@ -53,6 +53,8 @@ Use an AWS account dedicated to the site, and a user or role with administrator 
 
 4. Review the changes, then deploy. Creating the distribution takes several minutes. The deployment waits
    at the certificate until the name servers of the new hosted zone, shown in the Route 53 console, are set at XServer.
+   If the deployment fails or is canceled, the hosted zone stays, and the next one creates another zone with other name
+   servers. Delete the old zone in the Route 53 console, and use only the name servers of the latest one.
 
    ```bash
    npx cdk diff
@@ -79,9 +81,19 @@ failed `deploy` job when a newer one has succeeded.
 
 ## Going back to Netlify
 
-Netlify served the site until 2026-12-31. Its site and DNS zone are kept for a while. To go back, set the name servers at
-XServer to `dns1.p06.nsone.net` to `dns4.p06.nsone.net`. The certificate of Netlify expires on 2027-03-31, and Netlify
-probably cannot renew it while the domain is elsewhere. After that date, HTTPS may fail for a while when you go back.
+Netlify served the site until 2026-12-31. Its site and DNS zone are kept for a while, together with the version branches,
+because Netlify builds https://www.komapper.org/ from `v8.0`. Do not delete these branches while going back is possible.
+
+1. At XServer, set the name servers to `dns1.p06.nsone.net` to `dns4.p06.nsone.net`. The change takes up to two days to
+   reach everyone.
+2. In `.github/workflows/build.yml`, set `SITE_URL` to https://d3m3y70tzkxa95.cloudfront.net. Otherwise, the last check of
+   the `deploy` job fails, because it reaches Netlify.
+3. Until the site is on AWS again, changes for readers must go to the `v8.0` branch, which is built with Hugo. Merging to
+   `main` does not publish them.
+
+The certificate of Netlify expires on 2027-03-31, and Netlify probably cannot renew it while the domain is elsewhere. After
+that date, visitors may not be able to open the site until Netlify gets a new certificate. Browsers do not let them skip
+the warning, because the site sends HSTS.
 
 ## Changes to the stack
 
