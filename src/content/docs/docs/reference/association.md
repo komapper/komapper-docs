@@ -212,9 +212,9 @@ for (department in store.departments()) {
 
 ### Navigation code using context parameters {#example-navigation-code-using-context-receiver}
 
-Utility functions that receive the `EntityStore` as a [context parameter](https://kotlinlang.org/docs/context-parameters.html) are also generated.
-Pass the `EntityStore` to Kotlin's standard `context` function, and you can navigate association objects in the block
-without passing the `EntityStore` to each function:
+Enabling the [komapper.enableEntityStoreContext](/docs/reference/annotation-processing/#komapperenableentitystorecontext)
+option allows more concise navigation of association objects 
+by eliminating the need to pass `EntityStore` arguments explicitly.
 
 ```kotlin
 val a = Meta.address
@@ -230,7 +230,7 @@ val query = QueryDsl.from(a)
 
 val store: EntityStore = db.runQuery(query)
 
-context(store) {
+with(store.asContext()) {
     for (department in departments()) {
         val employees = department.employees()
         for (employee in employees) {
@@ -240,26 +240,3 @@ context(store) {
     }
 }
 ```
-
-To split the navigation code into functions, declare `EntityStoreContext` as a context parameter:
-
-```kotlin
-context(_: EntityStoreContext)
-fun printEmployees(department: Department) {
-    for (employee in department.employees()) {
-        println("employee=${employee.employeeName}, address=${employee.address()?.street}")
-    }
-}
-
-context(store) {
-    for (department in departments()) {
-        printEmployees(department)
-    }
-}
-```
-
-:::note
-These functions require Kotlin language version 2.4 or later.
-If your project sets an earlier language version, set the [komapper.enableEntityStoreContext](/docs/reference/annotation-processing/#komapperenableentitystorecontext)
-option to `false`.
-:::
