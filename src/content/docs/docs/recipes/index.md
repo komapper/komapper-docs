@@ -248,7 +248,7 @@ This runs two queries regardless of the number of departments.
 To use the same table twice in a query, create another metamodel with `clone`:
 
 ```kotlin
-val manager = Meta.employee.clone(table = "employee")
+val manager = Meta.employee.clone()
 
 val names: List<Pair<String?, String?>> = db.runQuery {
     QueryDsl.from(e)
@@ -292,10 +292,8 @@ such as one with database-specific syntax or a long report query.
 Templates can have conditions, and the values are passed as bind variables:
 
 ```kotlin
-@KomapperEntity
 @KomapperProjection
 data class DepartmentSummary(
-    @KomapperId
     val name: String,
     val employeeCount: Long,
     val averageSalary: BigDecimal,
@@ -329,6 +327,7 @@ order by d.name
 
 If `minSalary` is `null`, the condition is removed together with the `where` keyword.
 `@KomapperProjection` generates the `selectAsDepartmentSummary` function.
+The class that receives the result does not have to be an entity class.
 See [TEMPLATE](/docs/reference/query/querydsl/template/) for details.
 
 ## Updates and transactions {#transactions}

@@ -368,7 +368,7 @@ data class AddressDef(
 
 ### @KomapperProjection
 
-クエリの結果をエンティティへ射影することを有効にします。
+クエリの結果をエンティティやその他のデータクラスへ射影することを有効にします。
 
 ```kotlin
 @KomapperEntity
@@ -378,8 +378,18 @@ data class Address(
 )
 ```
 
+結果を受け取るだけのデータクラスには、`@KomapperEntity`なしでこのアノテーションを付与できます。
+
+```kotlin
+@KomapperProjection
+data class DepartmentSummary(
+  val name: String,
+  val employeeCount: Long,
+)
+```
+
 `function`プロパティには生成される拡張関数の名前を指定できます。
-指定しない場合、`selectAsAddress`のように`selectAs + エンティティクラスの単純名`となります。
+指定しない場合、`selectAsAddress`のように`selectAs + クラスの単純名`となります。
 拡張関数は`SelectQuery`と`TemplateSelectQueryBuilder`に対して生成されます。
 
 `SelectQuery`の拡張関数は次のように利用できます。
@@ -412,7 +422,7 @@ val query: Query<List<Address>> = QueryDsl.fromTemplate(sql).selectAsAddress()
 ### @KomapperProjectionDef
 
 クエリの結果をデータクラスへ射影することを、そのクラスにアノテーションを付与せずに有効にします。
-エンティティではないクラスや、別モジュールで定義されたDTOのように変更できないクラスへ射影したい場合に便利です。
+別モジュールで定義されたDTOのように変更できないクラスへ射影したい場合に便利です。
 
 ```kotlin
 data class DepartmentDto(

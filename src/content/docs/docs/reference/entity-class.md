@@ -375,7 +375,7 @@ See also [Options](/docs/reference/annotation-processing/#options).
 
 ### @KomapperProjection
 
-Enables projecting the results of a query into an entity.
+Enables projecting the results of a query into an entity or another data class.
 
 ```kotlin
 @KomapperEntity
@@ -385,8 +385,18 @@ data class Address(
 )
 ```
 
+You can also use this annotation without `@KomapperEntity`, for a data class that only receives results:
+
+```kotlin
+@KomapperProjection
+data class DepartmentSummary(
+  val name: String,
+  val employeeCount: Long,
+)
+```
+
 The `function` property allows you to specify the name of the generated extension function.
-If not specified, the name will be `selectAs + the simple name of the entity class`, like `selectAsAddress`.
+If not specified, the name will be `selectAs + the simple name of the class`, like `selectAsAddress`.
 The extension function is generated for both `SelectQuery` and `TemplateSelectQueryBuilder`.
 
 The extension function for `SelectQuery` can be used as follows:
@@ -418,7 +428,7 @@ See also [Options](/docs/reference/annotation-processing/#options).
 ### @KomapperProjectionDef
 
 Enables projecting the results of a query into a data class without annotating that class.
-This is useful for a class that is not an entity class or that you cannot modify, such as a DTO defined in another module.
+This is useful for a class that you cannot modify, such as a DTO defined in another module.
 
 ```kotlin
 data class DepartmentDto(
