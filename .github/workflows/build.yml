@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# The runs on main wait for each other, so that an older build never replaces a newer site.
+# The runs on main do not overlap, so that two deployments never mix their files.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -57,7 +57,7 @@ jobs:
 
   # Only this job can get AWS credentials. It installs no npm packages and runs no code of the site.
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'komapper/komapper-docs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [build, infra]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -90,13 +90,18 @@ jobs:
           aws s3 cp dist "s3://$BUCKET" --recursive --only-show-errors \
             --exclude '_astro/*' --exclude 'pagefind/fragment/*' --exclude 'pagefind/index/*' \
             --cache-control 'public, max-age=0, s-maxage=31536000, must-revalidate'
+      # Everything has just been uploaded, so `--delete` is the only effect of the sync. This comes before the
+      # invalidation, or CloudFront could cache a removed page again. Cached pages may still need the hashed files.
+      - name: Delete the old pages
+        run: |
+          aws s3 sync dist "s3://$BUCKET" --size-only --delete --only-show-errors \
+            --exclude '_astro/*' --exclude 'pagefind/*'
       - name: Clear the CloudFront cache
         run: |
           id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' \
             --query Invalidation.Id --output text)
           aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
-      # Everything has just been uploaded, so this only deletes the files that the site no longer has.
-      - name: Delete the old files
+      - name: Delete the old hashed files
         run: aws s3 sync dist "s3://$BUCKET" --size-only --delete --only-show-errors
       - name: Check the site
         run: |

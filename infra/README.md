@@ -69,7 +69,8 @@ Use an AWS account dedicated to the site, and a user or role with administrator 
 
 The `deploy` job of `.github/workflows/build.yml` uploads the site after each merge to `main`. To go back to an earlier
 version, revert the change on `main`. When that takes too long, re-run the `deploy` job of an earlier run; the built
-files are kept for 30 days.
+files are kept for 30 days. The next merge to `main` replaces the site again. For the same reason, do not re-run a
+failed `deploy` job when a newer one has succeeded.
 
 ## Changes to the stack
 
