@@ -2,6 +2,7 @@
 .astro/
 dist/
 node_modules/
+cdk.out/
 
 # Netlify CLI
 .netlify

@@ -32,7 +32,7 @@ If you've just spotted something you'd like to change while using the docs, ther
 
 ## Previewing your changes locally
 
-Install Node.js 22 or later, then run:
+Install Node.js 24 or later, then run:
 
 ```bash
 npm ci

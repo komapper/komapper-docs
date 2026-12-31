@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "exclude": ["dist", "infra"],
   "compilerOptions": {
     "paths": {
       "@components/*": ["./src/components/*"]

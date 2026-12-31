@@ -28,6 +28,8 @@ Always run `npm run build` before committing.
 - `src/components/`: overrides of Starlight components (version selector, footer), and components used in pages, such as `ChildPages` and `Supporters`
 - `versions.json`: current versions and the entries of the version selector
 - `public/`: files served as they are, including the hand-written `llms.txt`
+- `infra/`: AWS CDK app for the planned move from Netlify to S3 and CloudFront (see `infra/README.md`). Do not run
+  `cdk deploy`; the maintainer reviews `cdk diff` and deploys
 
 ## Writing Pages
 
