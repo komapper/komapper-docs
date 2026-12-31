@@ -57,7 +57,8 @@ $ ./gradlew :console-r2dbc:run
 
 This project is a Quarkus web application that uses JDBC to access PostgreSQL database.
 
-See [README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md) for more details.
+See [README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md)
+and [Quarkus](/docs/reference/quarkus/) for more details.
 
 ### spring-boot-jdbc
 
