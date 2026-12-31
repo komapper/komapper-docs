@@ -3,29 +3,176 @@ title: Welcome to Komapper
 description: Kotlin ORM for JDBC and R2DBC
 template: splash
 hero:
-  tagline: Simplify database access for server-side Kotlin!
+  tagline: The type-safe ORM for server-side Kotlin. Write queries in Kotlin and run them with JDBC or R2DBC.
   image:
     file: ../../assets/logo.svg
     alt: Komapper
   actions:
+    - text: Quickstart
+      link: /docs/quickstart/
+      icon: right-arrow
     - text: Documentation
       link: /docs/
-      icon: right-arrow
+      variant: secondary
     - text: Repository
       link: https://github.com/komapper/komapper
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 import Supporters from '@components/Supporters.astro';
 
-Komapper is an ORM library for server-side Kotlin.
+Komapper is an ORM library for server-side Kotlin. It maps your data classes to database tables,
+and generates the code for type-safe queries at compile time with [KSP](https://github.com/google/ksp).
+SQL is issued only when you run a query, so you always know what reaches the database.
+
+## How it works {#how-it-works}
+
+### 1. Map data classes to tables {#define-entities}
+
+Add annotations to ordinary, immutable data classes. There is no base class to extend.
+
+```kotlin
+@KomapperEntity
+data class Department(
+    @KomapperId @KomapperAutoIncrement
+    val id: Int = 0,
+    val name: String,
+)
+
+@KomapperEntity
+data class Employee(
+    @KomapperId @KomapperAutoIncrement
+    val id: Int = 0,
+    val name: String,
+    val salary: Int,
+    val departmentId: Int,
+)
+```
+
+### 2. Build a query in Kotlin {#build-a-query}
+
+Komapper generates a metamodel for each entity class, such as `Meta.employee`.
+Because queries refer to its properties, a misspelled property or a comparison between different types is a compile error.
+
+```kotlin
+val e = Meta.employee
+val d = Meta.department
+
+val query = QueryDsl.from(e)
+    .innerJoin(d) { e.departmentId eq d.id }
+    .where {
+        d.name eq "Sales"
+        e.salary greaterEq 3000
+    }
+    .orderBy(e.name)
+```
+
+### 3. Run it with JDBC or R2DBC {#run-the-query}
+
+A query is an immutable value, separate from its execution. The same query runs with either API.
+
+<Tabs syncKey="connectivity">
+	<TabItem label="JDBC">
+```kotlin
+val db = JdbcDatabase("jdbc:h2:mem:example;DB_CLOSE_DELAY=-1")
+
+val employees: List<Employee> = db.withTransaction {
+    db.runQuery { query }
+}
+```
+	</TabItem>
+	<TabItem label="R2DBC">
+```kotlin
+// in a suspending function
+val db = R2dbcDatabase("r2dbc:h2:mem:///example;DB_CLOSE_DELAY=-1")
+
+val employees: List<Employee> = db.withTransaction {
+    db.runQuery { query }
+}
+```
+	</TabItem>
+</Tabs>
+
+Either way, Komapper issues this SQL (line breaks added):
+
+```sql
+select t0_.id, t0_.name, t0_.salary, t0_.department_id
+from employee as t0_
+inner join department as t1_ on (t0_.department_id = t1_.id)
+where t1_.name = ? and t0_.salary >= ?
+order by t0_.name asc
+```
+
+## Why Komapper? {#features}
 
 <CardGrid>
-	<Card title="JDBC & R2DBC support!" icon="seti:db">
-		Komapper provides almost the same APIs for both JDBC and R2DBC.
+	<Card title="Checked at compile time" icon="approve-check">
+		Mappings are validated and metamodels are generated during the build. The core modules use no reflection. [Annotation processing](/docs/reference/annotation-processing/)
 	</Card>
+	<Card title="No hidden SQL" icon="magnifier">
+		There is no persistence context, lazy loading, or dirty checking. Each statement comes from a query that you run. [Comparison with other ORMs](/docs/overview/#comparison-with-other-orms)
+	</Card>
+	<Card title="JDBC and R2DBC" icon="seti:db">
+		The blocking and reactive APIs are almost the same, so you can move between them without learning another library. [Databases](/docs/reference/database/)
+	</Card>
+	<Card title="Composable queries" icon="puzzle">
+		Start from an existing query to make another one, or combine several queries into one. [Query composition](/docs/reference/query/composition/)
+	</Card>
+	<Card title="Made for Kotlin" icon="seti:kotlin">
+		Data classes, value classes, and coroutines work naturally, without no-arg constructors or mutable properties. [Entity classes](/docs/reference/entity-class/)
+	</Card>
+	<Card title="Spring Boot and Quarkus" icon="rocket">
+		Starters for Spring Boot connect Komapper to its data sources and transactions. Quarkus is supported too. [Starters](/docs/reference/starter/)
+	</Card>
+</CardGrid>
+
+## Write SQL yourself when you need to {#sql-templates}
+
+For queries that are easier to express in SQL, use an [SQL template](/docs/reference/query/querydsl/template/).
+Parameters and conditions are written in SQL comments, so the template is still valid SQL that you can try in a database tool.
+
+```kotlin
+val sql = """
+    select name, salary from employee
+    where
+    /*%if minSalary != null */
+        salary >= /* minSalary */0
+    /*%end*/
+    order by name
+"""
+
+val query = QueryDsl.fromTemplate(sql)
+    .bind("minSalary", 3000)
+    .select { row -> row.getNotNull<String>("name") to row.getNotNull<Int>("salary") }
+```
+
+## Supported databases {#supported-databases}
+
+Komapper supports the following databases with both JDBC and R2DBC. See [Dialects](/docs/reference/dialect/) for the versions.
+
+- H2 Database Engine
+- MariaDB
+- MySQL
+- Oracle Database
+- PostgreSQL
+- SQL Server
+
+Komapper requires Kotlin 2.4.0 or later, JRE 17 or later, and Gradle 8.2 or later.
+
+## Next steps {#next-steps}
+
+<CardGrid>
+	<LinkCard title="Quickstart" href="/docs/quickstart/" description="Create a small application that uses Komapper" />
+	<LinkCard title="Overview" href="/docs/overview/" description="Learn the concepts, and how Komapper differs from Hibernate and Exposed" />
+	<LinkCard title="Examples" href="/docs/examples/" description="See applications built with Spring Boot, Quarkus, Ktor, and more" />
+	<LinkCard title="Reference" href="/docs/reference/" description="Look up entity classes, queries, transactions, and settings" />
+</CardGrid>
+
+## Community {#community}
+
+<CardGrid>
 	<Card title="Contributions welcome!" icon="github">
 		We do a [Pull Request](https://github.com/komapper/komapper/pulls) contributions workflow on **GitHub**. New users are always welcome!
 	</Card>
