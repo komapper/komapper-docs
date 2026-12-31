@@ -42,7 +42,7 @@ test('the redirect never leaves the site', () => {
 test('a subdomain of an old version is redirected to the same page of its major version', () => {
 	const location = (host: string, uri: string, querystring = {}) => {
 		const response = run(uri, querystring, host);
-		assert.equal(response.statusCode, host.startsWith('v8-') ? 302 : 301);
+		assert.equal(response.statusCode, 302);
 		return response.headers.location.value;
 	};
 	const site = 'https://www.komapper.org';
@@ -56,8 +56,16 @@ test('a subdomain of an old version is redirected to the same page of its major 
 	assert.equal(location('v8-0.komapper.org', '@site.invalid/'), `${site}/@site.invalid/`);
 });
 
+test('the domain without www and other subdomains are redirected to the same page', () => {
+	for (const host of ['komapper.org', 'main.komapper.org']) {
+		const response = run('/ja/docs/', { a: { value: '1' } }, host);
+		assert.equal(response.statusCode, 301);
+		assert.equal(response.headers.location.value, 'https://www.komapper.org/ja/docs/?a=1');
+	}
+});
+
 test('another host is not redirected', () => {
-	for (const host of ['www.komapper.org', 'd1.cloudfront.net', 'v7-0.komapper.org.site.invalid', 'v7-0xkomapper.org']) {
+	for (const host of ['www.komapper.org', 'd1.cloudfront.net', 'v7-0.komapper.org.site.invalid', 'xkomapper.org']) {
 		assert.equal(run('/docs/', {}, host).uri, '/docs/index.html');
 	}
 });

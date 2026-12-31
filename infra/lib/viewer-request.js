@@ -4,17 +4,9 @@ function handler(event) {
 	const request = event.request;
 	const uri = request.uri;
 
-	// The old versions used to have their own subdomains: `v5-3.komapper.org/docs/` -> `/v5/docs/` on the main site.
-	// The last version of each major version is kept. v0 and v1 are gone. v8 is the current
-	// version, and its redirect is temporary because it changes to `/v8/` when v9 is released.
 	const host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
-	const version = /^v(\d+)-\d+\.komapper\.org$/.exec(host);
-	if (version) {
-		const major = Number(version[1]);
-		const prefix = major >= 2 && major <= 7 ? '/v' + major : '';
-		const page = major >= 2 ? '/' + uri.replace(/^\//, '') : '/';
-		const location = 'https://www.komapper.org' + prefix + page + toQueryString(request.querystring);
-		return redirect(location, major >= 8 ? 302 : 301);
+	if (host !== 'www.komapper.org' && /(^|\.)komapper\.org$/.test(host)) {
+		return redirectToMainSite(host, uri, toQueryString(request.querystring));
 	}
 
 	if (uri.endsWith('/')) {
@@ -32,6 +24,19 @@ function handler(event) {
 	const path = uri.replace(/[\x00-\x1f\x7f]/g, '').replace(/^[/\\]+/, '');
 	const location = path === '' ? '/' : '/' + path + '/';
 	return redirect(location + toQueryString(request.querystring), 301);
+}
+
+// `komapper.org` and the other subdomains lead to the same page of www.komapper.org.
+// The old versions used to have their own subdomains: `v5-3.komapper.org/docs/` -> `/v5/docs/` on the main site.
+// The last version of each major version is kept. v0 and v1 are gone, and v8 is the current version.
+// These redirects are temporary: Netlify has no `/v5/`, so browsers must not remember them if the domain goes back to
+// Netlify, and the one of v8 changes to `/v8/` when v9 is released.
+function redirectToMainSite(host, uri, querystring) {
+	const version = /^v(\d+)-\d+\./.exec(host);
+	const major = version ? Number(version[1]) : null;
+	const prefix = major >= 2 && major <= 7 ? '/v' + major : '';
+	const page = major === 0 || major === 1 ? '/' : '/' + uri.replace(/^\//, '');
+	return redirect('https://www.komapper.org' + prefix + page + querystring, version ? 302 : 301);
 }
 
 function redirect(location, statusCode) {

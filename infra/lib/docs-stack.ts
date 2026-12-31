@@ -1,11 +1,15 @@
 import { fileURLToPath } from 'node:url';
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps, Validations } from 'aws-cdk-lib';
+import { CfnOutput, Duration, Fn, RemovalPolicy, Stack, type StackProps, Validations } from 'aws-cdk-lib';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
+const domain = 'komapper.org';
 const repository = 'komapper/komapper-docs';
 // The numeric IDs never change and are never reused, unlike the names.
 const repositoryId = '363874833';
@@ -36,8 +40,23 @@ export class DocsStack extends Stack {
 			}),
 		});
 
+		const zone = new route53.PublicHostedZone(this, 'Zone', { zoneName: domain });
+		// A new zone gets other name servers, so the domain would stop working until the registrar has them.
+		zone.applyRemovalPolicy(RemovalPolicy.RETAIN);
+
+		// The other names are the subdomains of the old versions. The viewer request function redirects them.
+		const domainNames = [domain, `*.${domain}`];
+		const certificate = new acm.Certificate(this, 'Certificate', {
+			domainName: domain,
+			subjectAlternativeNames: [`*.${domain}`],
+			validation: acm.CertificateValidation.fromDns(zone),
+		});
+
 		const distribution = new cloudfront.Distribution(this, 'Distribution', {
 			comment: 'komapper-docs',
+			domainNames,
+			certificate,
+			minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
 			// A fallback for the root. With the LIST access, a request that reached S3 as `/` would list the bucket.
 			defaultRootObject: 'index.html',
 			httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
@@ -62,6 +81,30 @@ export class DocsStack extends Stack {
 			id: 'Annotation::@aws-cdk/aws-cloudfront-origins:listBucketSecurityRisk',
 			reason: 'defaultRootObject is set',
 		});
+
+		const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
+		// `*` does not include www, because the record of GitHub below is under www.
+		for (const [id, recordName] of [['Apex', domain], ['Www', `www.${domain}`], ['Subdomains', `*.${domain}`]]) {
+			new route53.ARecord(this, `${id}A`, { zone, recordName, target });
+			new route53.AaaaRecord(this, `${id}Aaaa`, { zone, recordName, target });
+		}
+		new route53.TxtRecord(this, 'ApexTxt', {
+			zone,
+			values: [
+				'google-site-verification=NqfSgbx31nDKrJXUSCdSMCT4mm5Z7t7HQEM_uOHdDp8',
+				// Proves to Maven Central that the project owns the domain
+				'OSSRH-66070',
+				// The domain has no e-mail: nobody may send as it, and the MX record below refuses incoming messages.
+				'v=spf1 -all',
+			],
+		});
+		// Proves to GitHub that the komapper organization owns the domain
+		new route53.TxtRecord(this, 'GitHubTxt', {
+			zone,
+			recordName: `_github-challenge-komapper.www.${domain}`,
+			values: ['3c88bfb613'],
+		});
+		new route53.MxRecord(this, 'ApexMx', { zone, values: [{ priority: 0, hostName: '.' }] });
 
 		// GitHub Actions exchanges its short-lived token for this role, so no AWS key is stored in GitHub.
 		const github = new iam.OidcProviderNative(this, 'GitHub', {
@@ -97,6 +140,7 @@ export class DocsStack extends Stack {
 		);
 
 		new CfnOutput(this, 'SiteUrl', { value: `https://${distribution.distributionDomainName}/` });
+		new CfnOutput(this, 'NameServers', { value: Fn.join(' ', zone.hostedZoneNameServers!) });
 		new CfnOutput(this, 'BucketName', { value: bucket.bucketName });
 		new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
 		new CfnOutput(this, 'DeployRoleArn', { value: deployRole.roleArn });

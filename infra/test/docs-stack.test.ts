@@ -113,3 +113,31 @@ test('the deploy role can only update the files and the cache', () => {
 		},
 	]);
 });
+
+test('the zone serves the site at the domain and all subdomains, and keeps the other records', () => {
+	const zone = only('AWS::Route53::HostedZone');
+	assert.equal(zone.resource.DeletionPolicy, 'Retain');
+	const certificate = only('AWS::CertificateManager::Certificate');
+	const names = ['komapper.org', '*.komapper.org'];
+	assert.deepEqual([certificate.properties.DomainName, ...certificate.properties.SubjectAlternativeNames], names);
+	const config = distribution.properties.DistributionConfig;
+	assert.deepEqual(config.Aliases, names);
+	assert.deepEqual(config.ViewerCertificate, {
+		AcmCertificateArn: { Ref: certificate.id },
+		MinimumProtocolVersion: 'TLSv1.2_2021',
+		SslSupportMethod: 'sni-only',
+	});
+
+	const records = Object.values(template.findResources('AWS::Route53::RecordSet')).map(({ Properties }) => Properties);
+	assert.ok(records.every(({ HostedZoneId }) => HostedZoneId.Ref === zone.id));
+	const aliases = records.filter(({ AliasTarget }) => AliasTarget);
+	assert.ok(aliases.every((r) => r.AliasTarget.DNSName['Fn::GetAtt'][0] === distribution.id));
+	assert.deepEqual(
+		aliases.map(({ Name, Type }) => `${Name} ${Type}`).sort(),
+		[...names, 'www.komapper.org'].flatMap((name) => [`${name}. A`, `${name}. AAAA`]).sort(),
+	);
+	assert.deepEqual(
+		records.filter(({ AliasTarget }) => !AliasTarget).map(({ Name, Type }) => `${Name} ${Type}`).sort(),
+		['_github-challenge-komapper.www.komapper.org. TXT', 'komapper.org. MX', 'komapper.org. TXT'],
+	);
+});
