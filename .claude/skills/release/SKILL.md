@@ -42,10 +42,11 @@ Releases a new version of https://www.komapper.org/ following the process descri
    - `versions.json`: the three version numbers, and the `docs` list updated as described above.
    - The six pages (en/ja `quickstart`, `annotation-processing`, `gradle-plugin`) show the new versions.
    Show the user a short diff summary. If anything looks wrong, stop before committing.
-3. Commit on main with message `Release <NEW_BRANCH>`, e.g. `Release v6.2`
-   (same style as previous release commits).
-4. Create the new branch: `git branch NEW_BRANCH`.
-5. Push both: `git push origin main NEW_BRANCH`.
+3. `main` accepts changes only through pull requests. Commit on a branch such as `release-<VERSION>` with message
+   `Release <NEW_BRANCH>`, e.g. `Release v6.2` (same style as previous release commits), and open a pull request.
+4. When the checks pass, ask the user to approve the merge, then merge. This also deploys `main` to AWS.
+   Update the local branch: `git checkout main && git pull`.
+5. Create the new branch from it and push: `git branch NEW_BRANCH && git push origin NEW_BRANCH`.
    Always push BEFORE switching the Netlify production branch, otherwise Netlify
    tries to build a branch that does not exist.
 

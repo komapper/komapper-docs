@@ -21,7 +21,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Release steps
 
-The site is served from version branches, such as `v8.0`. Merging to `main` does not change https://www.komapper.org/.
+Netlify serves https://www.komapper.org/ from version branches, such as `v8.0`. Merging to `main` does not change it.
+It deploys `main` to the new hosting on AWS, https://d3m3y70tzkxa95.cloudfront.net/, which will replace Netlify.
+See [infra/README.md](infra/README.md).
 
 The release process is automated with a Claude Code skill: run `/release <komapper-version>`
 (e.g. `/release 8.1.0`) in Claude Code. See [.claude/skills/release/SKILL.md](.claude/skills/release/SKILL.md),
