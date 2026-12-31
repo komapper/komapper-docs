@@ -126,6 +126,38 @@ These properties are fixed at build time.
 To change them, build the application again.
 :::
 
+## Customization {#customization}
+
+To customize the `JdbcDatabase` beans, define your own bean of any of the following types.
+It replaces the default one, and applies to all datasources:
+
+- [`org.komapper.core.ClockProvider`](/docs/reference/database-config/#clockprovider)
+- [`org.komapper.core.ExecutionOptions`](/docs/reference/database-config/#executionoptions)
+- [`org.komapper.core.Logger`](/docs/reference/database-config/#logger)
+- [`org.komapper.core.LoggerFacade`](/docs/reference/database-config/#loggerfacade)
+- [`org.komapper.core.StatementInspector`](/docs/reference/database-config/#statementinspector)
+- [`org.komapper.core.StatisticManager`](/docs/reference/database-config/#statisticmanager)
+- `org.komapper.quarkus.jdbc.DataSourceResolver`: returns the `javax.sql.DataSource` for a datasource name
+
+For example, the following class sets the clock and the default runtime options:
+
+```kotlin
+@Singleton
+class KomapperBeans {
+
+    @Produces
+    @Singleton
+    fun clockProvider(): ClockProvider = DefaultClockProvider(Clock.systemUTC())
+
+    @Produces
+    @Singleton
+    fun executionOptions() = ExecutionOptions(batchSize = 50, suppressLogging = true)
+}
+```
+
+If a value is set both in the `ExecutionOptions` bean and
+in the [configuration properties](#configuration-properties), the configuration property is used.
+
 ## Transactions {#transaction}
 
 Komapper uses the transaction manager of Quarkus. There are two ways to control transactions.

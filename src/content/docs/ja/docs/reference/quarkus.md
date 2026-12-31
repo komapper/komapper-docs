@@ -126,6 +126,38 @@ quarkus.komapper.inventory.batch-size=100
 変更するにはアプリケーションをビルドし直してください。
 :::
 
+## カスタマイズ {#customization}
+
+`JdbcDatabase`のBeanをカスタマイズするには、次のいずれかの型のBeanを定義します。
+定義したBeanはデフォルトのBeanの代わりに使われ、すべてのデータソースに適用されます。
+
+- [`org.komapper.core.ClockProvider`](/ja/docs/reference/database-config/#clockprovider)
+- [`org.komapper.core.ExecutionOptions`](/ja/docs/reference/database-config/#executionoptions)
+- [`org.komapper.core.Logger`](/ja/docs/reference/database-config/#logger)
+- [`org.komapper.core.LoggerFacade`](/ja/docs/reference/database-config/#loggerfacade)
+- [`org.komapper.core.StatementInspector`](/ja/docs/reference/database-config/#statementinspector)
+- [`org.komapper.core.StatisticManager`](/ja/docs/reference/database-config/#statisticmanager)
+- `org.komapper.quarkus.jdbc.DataSourceResolver`: データソース名に対応する`javax.sql.DataSource`を返します
+
+例えば、次のクラスは時計とデフォルトの実行時オプションを設定します。
+
+```kotlin
+@Singleton
+class KomapperBeans {
+
+    @Produces
+    @Singleton
+    fun clockProvider(): ClockProvider = DefaultClockProvider(Clock.systemUTC())
+
+    @Produces
+    @Singleton
+    fun executionOptions() = ExecutionOptions(batchSize = 50, suppressLogging = true)
+}
+```
+
+同じ値を`ExecutionOptions`のBeanと[設定プロパティ](#configuration-properties)の両方で指定した場合は、
+設定プロパティが使われます。
+
 ## トランザクション {#transaction}
 
 KomapperはQuarkusのトランザクションマネージャを使います。トランザクションを制御する方法は2つあります。
