@@ -27,6 +27,8 @@ Always run `npm run build` before committing.
 - `astro.config.mjs`: site settings and the sidebar
 - `src/components/`: overrides of Starlight components (version selector, footer), and components used in pages, such as `ChildPages` and `Supporters`
 - `versions.json`: current versions and the entries of the version selector
+- `archive/`: old versions as built files, which `npm run build` extracts into `dist/v2/` to `dist/v7/` (see
+  `archive/README.md`)
 - `public/`: files served as they are, including the hand-written `llms.txt`
 - `infra/`: AWS CDK app for the planned move from Netlify to S3 and CloudFront (see `infra/README.md`). Do not run
   `cdk deploy`; the maintainer reviews `cdk diff` and deploys

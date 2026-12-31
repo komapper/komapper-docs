@@ -1,7 +1,7 @@
 // Updates the documentation for a Komapper release:
 //   npm run release-version -- <komapper> <kotlin> <ksp>
 // It rewrites the version numbers in the pages and in versions.json. For a new major.minor version,
-// it also adds that version to the version selector and moves the previous one to its subdomain.
+// it also updates the version selector, which keeps only the last version of each major version.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [komapper, kotlin, ksp] = process.argv.slice(2);
@@ -42,7 +42,12 @@ const versions = JSON.parse(readFileSync(versionsFile, 'utf8'));
 Object.assign(versions, { komapper, kotlin, ksp });
 const latest = versions.docs[0];
 if (latest.version !== `v${docsVersion}`) {
-	latest.url = `https://${latest.version.replace('.', '-')}.komapper.org/`;
+	const major = (version) => version.split('.')[0];
+	if (major(latest.version) === `v${major(docsVersion)}`) {
+		versions.docs.shift();
+	} else {
+		latest.url = `/${major(latest.version)}/`;
+	}
 	versions.docs.unshift({ version: `v${docsVersion}`, url: latestUrl });
 }
 writeFileSync(versionsFile, `${JSON.stringify(versions, null, 2)}\n`);
