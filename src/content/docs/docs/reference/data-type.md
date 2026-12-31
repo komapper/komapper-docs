@@ -190,6 +190,80 @@ example.PhoneNumberTypeConverter
 
 You can register multiple classes together by separating lines.
 
+### Storing objects as JSON strings {#json-string-conversion}
+
+To store objects as JSON strings, write the conversion once in a base class.
+You do not need to repeat it for each type.
+
+The following example uses [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization),
+but you can use any other JSON library:
+
+```kotlin
+package example
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import org.komapper.core.spi.DataTypeConverter
+import kotlin.reflect.KType
+import kotlin.reflect.typeOf
+
+@Serializable
+data class Address(val city: String, val street: String)
+
+@Serializable
+data class Profile(val name: String, val tags: List<String>)
+
+abstract class JsonConverter<T : Any>(
+    override val exteriorType: KType,
+    private val serializer: KSerializer<T>,
+) : DataTypeConverter<T, String> {
+    override val interiorType: KType = typeOf<String>()
+
+    override fun unwrap(exterior: T): String {
+        return Json.encodeToString(serializer, exterior)
+    }
+
+    override fun wrap(interior: String): T {
+        return Json.decodeFromString(serializer, interior)
+    }
+}
+```
+
+For each type, add a class that extends the base class:
+
+```kotlin
+class AddressConverter : JsonConverter<Address>(typeOf<Address>(), Address.serializer())
+
+class ProfileConverter : JsonConverter<Profile>(typeOf<Profile>(), Profile.serializer())
+```
+
+Register the classes, except for the base class, in `META-INF/services/org.komapper.core.spi.DataTypeConverter`:
+
+```
+example.AddressConverter
+example.ProfileConverter
+```
+
+Each registered class must be a `class` with a public no-argument constructor, not an `object`.
+
+You can now use the types as entity properties:
+
+```kotlin
+@KomapperEntity
+data class Customer(
+    @KomapperId val id: Int,
+    val address: Address,
+    val profile: Profile?,
+)
+```
+
+:::note
+The JSON is read and written as a `String`, so use a string column such as `VARCHAR`.
+To use a JSON-specific column type such as `jsonb` in PostgreSQL,
+create a [user-defined data type](#user-defined-data-types) instead.
+:::
+
 ## Value classes {#value-classes}
 
 When you use a value class, the inner type of the value class is used for mapping.
