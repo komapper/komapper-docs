@@ -290,10 +290,8 @@ select t0_.name, count(*), avg(t1_.salary) from department as t0_ inner join emp
 テンプレートには条件を書くことができ、値はバインド変数として渡されます。
 
 ```kotlin
-@KomapperEntity
 @KomapperProjection
 data class DepartmentSummary(
-    @KomapperId
     val name: String,
     val employeeCount: Long,
     val averageSalary: BigDecimal,
@@ -327,6 +325,7 @@ order by d.name
 
 `minSalary`が`null`の場合は、条件が`where`キーワードごと取り除かれます。
 `selectAsDepartmentSummary`関数は`@KomapperProjection`によって生成されます。
+結果を受け取るクラスは、エンティティクラスでなくてもかまいません。
 詳細は[TEMPLATE](/ja/docs/reference/query/querydsl/template/)を参照してください。
 
 ## 更新とトランザクション {#transactions}

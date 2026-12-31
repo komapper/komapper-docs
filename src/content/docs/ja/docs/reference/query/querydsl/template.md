@@ -75,7 +75,7 @@ val query: Query<List<Address>> = QueryDsl.fromTemplate(sql)
   .selectAsEntity(a, ProjectionType.NAME)
 ```
 
-結果として受け取りたいエンティティクラスに`@KomapperProjection`を付与している場合、
+結果として受け取りたいクラスに`@KomapperProjection`を付与している場合、
 専用の拡張関数を使って以下のように簡潔に記述できます。
 
 ```kotlin

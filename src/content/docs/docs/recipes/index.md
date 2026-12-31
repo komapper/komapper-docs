@@ -292,10 +292,8 @@ such as one with database-specific syntax or a long report query.
 Templates can have conditions, and the values are passed as bind variables:
 
 ```kotlin
-@KomapperEntity
 @KomapperProjection
 data class DepartmentSummary(
-    @KomapperId
     val name: String,
     val employeeCount: Long,
     val averageSalary: BigDecimal,
@@ -329,6 +327,7 @@ order by d.name
 
 If `minSalary` is `null`, the condition is removed together with the `where` keyword.
 `@KomapperProjection` generates the `selectAsDepartmentSummary` function.
+The class that receives the result does not have to be an entity class.
 See [TEMPLATE](/docs/reference/query/querydsl/template/) for details.
 
 ## Updates and transactions {#transactions}

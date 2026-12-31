@@ -77,7 +77,7 @@ val query: Query<List<Address>> = QueryDsl.fromTemplate(sql)
   .selectAsEntity(a, ProjectionType.NAME)
 ```
 
-When you annotate the entity class you want to receive as a result with `@KomapperProjection`,
+When you annotate the class you want to receive as a result with `@KomapperProjection`,
 you can use a dedicated extension function to write your code more concisely as follows:
 
 ```kotlin

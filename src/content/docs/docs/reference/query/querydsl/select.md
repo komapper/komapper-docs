@@ -488,7 +488,7 @@ select t0_.ADDRESS_ID, t0_.EMPLOYEE_NAME, t0_.VERSION from EMPLOYEE as t0_
 */
 ```
 
-When you annotate the entity class you want to receive as a result with `@KomapperProjection`,
+When you annotate the class you want to receive as a result with `@KomapperProjection`,
 you can use a dedicated extension function to write your code more concisely as follows:
 
 ```kotlin
