@@ -19,3 +19,6 @@ mkdir /tmp/old-versions
 tar -xJf archive/v2-v7.tar.xz -C /tmp/old-versions
 tar -cJf archive/v2-v7.tar.xz -C /tmp/old-versions v2 v3 v4 v5 v6 v7
 ```
+
+When you add a major version, also extend the range of the redirects in `infra/lib/viewer-request.js` and its test, so
+that a subdomain such as `v8-0.komapper.org` leads to `/v8/`. The maintainer then runs `cdk deploy`.

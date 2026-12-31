@@ -5,14 +5,16 @@ function handler(event) {
 	const uri = request.uri;
 
 	// The old versions used to have their own subdomains: `v5-3.komapper.org/docs/` -> `/v5/docs/` on the main site.
-	// The last version of each major version is kept. v0 and v1 are gone, and v8 is the current version.
+	// The last version of each major version is kept. v0 and v1 are gone. v8 is the current
+	// version, and its redirect is temporary because it changes to `/v8/` when v9 is released.
 	const host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
 	const version = /^v(\d+)-\d+\.komapper\.org$/.exec(host);
 	if (version) {
 		const major = Number(version[1]);
 		const prefix = major >= 2 && major <= 7 ? '/v' + major : '';
 		const page = major >= 2 ? '/' + uri.replace(/^\//, '') : '/';
-		return redirect('https://www.komapper.org' + prefix + page + toQueryString(request.querystring));
+		const location = 'https://www.komapper.org' + prefix + page + toQueryString(request.querystring);
+		return redirect(location, major >= 8 ? 302 : 301);
 	}
 
 	if (uri.endsWith('/')) {
@@ -29,13 +31,13 @@ function handler(event) {
 	// as another site. They also ignore control characters, so these are removed first.
 	const path = uri.replace(/[\x00-\x1f\x7f]/g, '').replace(/^[/\\]+/, '');
 	const location = path === '' ? '/' : '/' + path + '/';
-	return redirect(location + toQueryString(request.querystring));
+	return redirect(location + toQueryString(request.querystring), 301);
 }
 
-function redirect(location) {
+function redirect(location, statusCode) {
 	return {
-		statusCode: 301,
-		statusDescription: 'Moved Permanently',
+		statusCode: statusCode,
+		statusDescription: statusCode === 301 ? 'Moved Permanently' : 'Found',
 		headers: { location: { value: location } },
 	};
 }

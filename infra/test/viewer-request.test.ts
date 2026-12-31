@@ -42,7 +42,7 @@ test('the redirect never leaves the site', () => {
 test('a subdomain of an old version is redirected to the same page of its major version', () => {
 	const location = (host: string, uri: string, querystring = {}) => {
 		const response = run(uri, querystring, host);
-		assert.equal(response.statusCode, 301);
+		assert.equal(response.statusCode, host.startsWith('v8-') ? 302 : 301);
 		return response.headers.location.value;
 	};
 	const site = 'https://www.komapper.org';

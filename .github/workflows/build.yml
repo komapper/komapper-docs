@@ -107,3 +107,4 @@ jobs:
         run: |
           curl -fsS --retry 3 "$SITE_URL/" | cmp - dist/index.html
           curl -fsS --retry 3 "$SITE_URL/ja/docs/" | cmp - dist/ja/docs/index.html
+          curl -fsS --retry 3 "$SITE_URL/v7/" | cmp - dist/v7/index.html
