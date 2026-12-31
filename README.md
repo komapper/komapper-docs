@@ -6,7 +6,7 @@ The source of https://www.komapper.org/, built with [Starlight](https://starligh
 
 ## Development
 
-Node.js 22 or later is required.
+Node.js 24 or later is required.
 
 ```bash
 npm ci
