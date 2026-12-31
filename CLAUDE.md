@@ -31,7 +31,7 @@ Always run `npm run build` before committing.
 - `archive/`: old versions as built files, which `npm run build` extracts into paths such as `dist/v7/` (see
   `archive/README.md`)
 - `public/`: files served as they are, including the hand-written `llms.txt`
-- `infra/`: AWS CDK app for the planned move from Netlify to S3 and CloudFront (see `infra/README.md`). Do not run
+- `infra/`: AWS CDK app for the hosting on S3 and CloudFront, and the DNS (see `infra/README.md`). Do not run
   `cdk deploy`; the maintainer reviews `cdk diff` and deploys
 
 ## Writing Pages
@@ -46,8 +46,9 @@ Always run `npm run build` before committing.
 
 ## Versions and Releases
 
-- Each major.minor version has its own branch, and Netlify serves it. The production site is the latest
-  version branch, so merging to `main` does not change https://www.komapper.org/
-- Merging to `main` deploys the site to AWS (the `deploy` job in `.github/workflows/build.yml`). It will replace Netlify
-- Branches up to `v8.0` are built with Hugo, and later ones with Starlight
+- Merging to `main` publishes the site at https://www.komapper.org/ (the `deploy` job in `.github/workflows/build.yml`).
+  Do not merge pages about unreleased features
+- `main` always has the latest version. The last version of each older major version is in `archive/`
+- The version branches, such as `v8.0`, are from the time of Netlify. Do not change or delete them: they are kept for
+  going back (see `infra/README.md`)
 - To release, use the `release` skill (`.claude/skills/release/SKILL.md`)
