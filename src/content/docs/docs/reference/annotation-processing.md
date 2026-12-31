@@ -53,7 +53,7 @@ ksp {
   arg("komapper.metaObject", "example.Metamodels")
   arg("komapper.alwaysQuote", "true")
   arg("komapper.enableEntityMetamodelListing", "true")
-  arg("komapper.enableEntityStoreContext", "true")
+  arg("komapper.enableEntityStoreContext", "false")
   arg("komapper.enableEntityProjection", "true")
 }
 ```
@@ -138,10 +138,12 @@ val metamodels: List<EntityMetamodel<*, *, *>> = EntityMetamodels.list(Meta)
 ### komapper.enableEntityStoreContext
 
 Whether to enable the `EntityStore` context.
-The default value is `false`.
+The default value is `true`.
 
-If this option is set to `true`, the Komapper's annotation processor will generate code for 
+When this option is enabled, Komapper's annotation processor generates code for 
 the [Association API](/docs/reference/association/) that uses [context parameters](https://kotlinlang.org/docs/context-parameters.html).
+The generated code requires Kotlin language version 2.4 or later.
+Set this option to `false` if your project sets an earlier language version.
 
 See also [Navigation code using context parameters](/docs/reference/association/#example-navigation-code-using-context-receiver).
 

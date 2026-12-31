@@ -211,8 +211,8 @@ for (department in store.departments()) {
 
 ### context parameterを使った走査のコード {#example-navigation-code-using-context-receiver}
 
-[komapper.enableEntityStoreContext](/ja/docs/reference/annotation-processing/#komapperenableentitystorecontext)
-オプションを有効にすると、`EntityStore`の引数を明示的に渡す必要がなくなるのでより簡潔に関連オブジェクトを走査できます。
+`EntityStore`を[context parameter](https://kotlinlang.org/docs/context-parameters.html)として受け取るユーティリティ関数も生成されます。
+Kotlin標準の`context`関数に`EntityStore`を渡すと、ブロックの中では関数ごとに`EntityStore`を渡さずに関連オブジェクトを走査できます。
 
 ```kotlin
 val a = Meta.address
@@ -228,7 +228,7 @@ val query = QueryDsl.from(a)
 
 val store: EntityStore = db.runQuery(query)
 
-with(store.asContext()) {
+context(store) {
     for (department in departments()) {
         val employees = department.employees()
         for (employee in employees) {
@@ -238,3 +238,26 @@ with(store.asContext()) {
     }
 }
 ```
+
+走査のコードを関数に分けるには、`EntityStoreContext`をcontext parameterとして宣言します。
+
+```kotlin
+context(_: EntityStoreContext)
+fun printEmployees(department: Department) {
+    for (employee in department.employees()) {
+        println("employee=${employee.employeeName}, address=${employee.address()?.street}")
+    }
+}
+
+context(store) {
+    for (department in departments()) {
+        printEmployees(department)
+    }
+}
+```
+
+:::note
+これらの関数を利用するにはKotlinの言語バージョン2.4以上が必要です。
+プロジェクトでそれより前の言語バージョンを指定している場合は、[komapper.enableEntityStoreContext](/ja/docs/reference/annotation-processing/#komapperenableentitystorecontext)
+オプションに`false`を設定してください。
+:::
