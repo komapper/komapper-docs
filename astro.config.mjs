@@ -7,6 +7,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 const group = (label, ja, items) => ({ label, translations: { ja }, items });
 const pages = (base, names) => names.map((name) => `${base}/${name}`);
 
+const analyticsId = 'G-5Q1TPK6BTP';
+
 export default defineConfig({
 	site: 'https://www.komapper.org',
 	trailingSlash: 'always',
@@ -29,6 +31,14 @@ export default defineConfig({
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/favicons/apple-touch-icon.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://www.komapper.org/background.png' } },
+				{ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${analyticsId}` } },
+				{
+					tag: 'script',
+					content: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${analyticsId}');`,
+				},
 			],
 			locales: {
 				root: { label: 'English', lang: 'en' },
