@@ -65,7 +65,7 @@ gtag('config', '${analyticsId}');`,
 			// The links in the pages have no base path yet, so `npm run archive-version` checks them itself.
 			plugins: archivePath ? [] : [starlightLinksValidator()],
 			sidebar: [
-				...pages('docs', ['overview', 'quickstart', 'examples']),
+				...pages('docs', ['overview', 'quickstart', 'recipes', 'examples']),
 				group('Reference', 'リファレンス', [
 					...pages('docs/reference', [
 						'database',
@@ -95,7 +95,16 @@ gtag('config', '${analyticsId}');`,
 						),
 						...pages('docs/reference/query', ['composition', 'debugging']),
 					]),
-					...pages('docs/reference', ['association', 'transaction', 'logging', 'starter', 'quarkus', 'gradle-plugin']),
+					...pages('docs/reference', [
+						'association',
+						'transaction',
+						'logging',
+						'performance',
+						'troubleshooting',
+						'starter',
+						'quarkus',
+						'gradle-plugin',
+					]),
 				]),
 			],
 		}),

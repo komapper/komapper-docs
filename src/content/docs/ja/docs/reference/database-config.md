@@ -55,9 +55,11 @@ fetchSize
 
 maxRows
 : SELECT文発行時の最大行数です。デフォルトは`null`でドライバの値を使うことを示します。
+R2DBCでは適用されません。
 
 queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
+R2DBCでは適用されません。
 
 suppressLogging
 : SQLのログ出力を抑制するかどうかです。デフォルトは`false`です。

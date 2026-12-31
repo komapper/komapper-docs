@@ -12,8 +12,8 @@ title: "ダイアレクト"
 
 | Database           | Type  |            Artifact ID            |     Dialect Class      | Supported Database Version |
 |--------------------|:-----:|:---------------------------------:|:----------------------:|----------------------------|
-| H2 Database Engine | JDBC  |     komapper-dialect-h2-jdbc      |    H2JdbcSqlDialect    | v2.2.222 and above         |
-| H2 Database Engine | R2DBC |     komapper-dialect-h2-r2dbc     |   H2R2dbcSqlDialect    | v2.2.222 and above         |
+| H2 Database Engine | JDBC  |     komapper-dialect-h2-jdbc      |      H2JdbcDialect     | v2.2.222 and above         |
+| H2 Database Engine | R2DBC |     komapper-dialect-h2-r2dbc     |     H2R2dbcDialect     | v2.2.222 and above         |
 | MariaDB            | JDBC  |   komapper-dialect-mariadb-jdbc   |   MariaDbJdbcDialect   | v10.6.3 and above          |
 | MariaDB            | R2DBC |  komapper-dialect-mariadb-r2dbc   |  MariaDbR2dbcDialect   | v10.6.3 and above          |
 | MySQL              | JDBC  |    komapper-dialect-mysql-jdbc    |    MySqlJdbcDialect    | v5.7.x and v8.x            |

@@ -290,6 +290,7 @@ When this value is `true`, the version number is not included in the WHERE claus
 
 queryTimeoutSeconds
 : Query timeout in seconds. Default is `null` to indicate that the driver value should be used.
+Not applied with R2DBC.
 
 suppressLogging
 : Whether to suppress SQL log output.
