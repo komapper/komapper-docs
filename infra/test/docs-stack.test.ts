@@ -134,10 +134,10 @@ test('the zone serves the site at the domain and all subdomains, and keeps the o
 	assert.ok(aliases.every((r) => r.AliasTarget.DNSName['Fn::GetAtt'][0] === distribution.id));
 	assert.deepEqual(
 		aliases.map(({ Name, Type }) => `${Name} ${Type}`).sort(),
-		names.flatMap((name) => [`${name}. A`, `${name}. AAAA`]).sort(),
+		[...names, 'www.komapper.org'].flatMap((name) => [`${name}. A`, `${name}. AAAA`]).sort(),
 	);
 	assert.deepEqual(
 		records.filter(({ AliasTarget }) => !AliasTarget).map(({ Name, Type }) => `${Name} ${Type}`).sort(),
-		['komapper.org. MX', 'komapper.org. TXT'],
+		['_github-challenge-komapper.www.komapper.org. TXT', 'komapper.org. MX', 'komapper.org. TXT'],
 	);
 });

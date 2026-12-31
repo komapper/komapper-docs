@@ -83,7 +83,8 @@ export class DocsStack extends Stack {
 		});
 
 		const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
-		for (const [id, recordName] of [['Apex', domain], ['Subdomains', `*.${domain}`]]) {
+		// `*` does not include www, because the record of GitHub below is under www.
+		for (const [id, recordName] of [['Apex', domain], ['Www', `www.${domain}`], ['Subdomains', `*.${domain}`]]) {
 			new route53.ARecord(this, `${id}A`, { zone, recordName, target });
 			new route53.AaaaRecord(this, `${id}Aaaa`, { zone, recordName, target });
 		}
@@ -96,6 +97,12 @@ export class DocsStack extends Stack {
 				// The domain has no e-mail: nobody may send as it, and the MX record below refuses incoming messages.
 				'v=spf1 -all',
 			],
+		});
+		// Proves to GitHub that the komapper organization owns the domain
+		new route53.TxtRecord(this, 'GitHubTxt', {
+			zone,
+			recordName: `_github-challenge-komapper.www.${domain}`,
+			values: ['3c88bfb613'],
 		});
 		new route53.MxRecord(this, 'ApexMx', { zone, values: [{ priority: 0, hostName: '.' }] });
 
