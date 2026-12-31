@@ -1,0 +1,78 @@
+# Prepares the documentation of a Komapper release as a pull request. Merging the pull request publishes it.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Komapper version, e.g. 8.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  # Runs the npm packages, so it has no write access.
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The "last updated" dates come from the Git history.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Keep the current version if this is a new major version
+        run: |
+          current=$(node -p "require('./versions.json').komapper")
+          if [ "${VERSION%%.*}" != "${current%%.*}" ]; then
+            npm run archive-version
+          fi
+      - run: npm run release-version -- "$VERSION"
+      - run: npm run build
+      - run: |
+          git add --all
+          git diff --cached --binary > "$RUNNER_TEMP/release.patch"
+          git diff --cached --stat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: patch
+          path: ${{ runner.temp }}/release.patch
+          if-no-files-found: error
+
+  pull-request:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: patch
+          path: ${{ runner.temp }}
+      - name: Create the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git apply --index "$RUNNER_TEMP/release.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "release-$VERSION"
+          git commit --message "Release $VERSION"
+          git push origin "release-$VERSION"
+          gh pr create --title "Release $VERSION" --body "The documentation for Komapper $VERSION. Merging this publishes it.
+
+          The checks start after someone with write access selects \"Approve workflows to run\"."

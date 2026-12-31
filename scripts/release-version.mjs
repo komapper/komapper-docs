@@ -1,18 +1,43 @@
 // Updates the documentation for a Komapper release:
-//   npm run release-version -- <komapper> <kotlin> <ksp>
+//   npm run release-version -- <komapper>
+// The Kotlin and KSP versions are read from the tag of that release in the komapper repository.
 // It rewrites the version numbers in the pages and in versions.json. For a new major.minor version,
 // it also updates the version selector, which keeps only the last version of each major version.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const [komapper, kotlin, ksp] = process.argv.slice(2);
+const [komapper] = process.argv.slice(2);
 const docsVersion = /^(\d+\.\d+)\.\d+$/.exec(komapper ?? '')?.[1];
-if (!docsVersion || !kotlin || !ksp) {
-	console.error('Usage: npm run release-version -- <komapper X.Y.Z> <kotlin> <ksp>');
+if (!docsVersion) {
+	console.error('Usage: npm run release-version -- <komapper X.Y.Z>');
 	process.exit(1);
 }
 
 const root = new URL('../', import.meta.url);
 const latestUrl = 'https://www.komapper.org/';
+const major = (version) => version.replace(/^v/, '').split('.')[0];
+
+const versionsFile = new URL('versions.json', root);
+const versions = JSON.parse(readFileSync(versionsFile, 'utf8'));
+const latest = versions.docs[0];
+if (komapper.localeCompare(versions.komapper, 'en', { numeric: true }) <= 0) {
+	throw new Error(`${komapper} is not newer than ${versions.komapper}`);
+}
+const isNewMajor = major(komapper) !== major(latest.version);
+if (isNewMajor && !existsSync(new URL(`archive/v${major(latest.version)}.tar.xz`, root))) {
+	throw new Error(`Run \`npm run archive-version\` first to keep ${latest.version}`);
+}
+
+const catalog = `https://raw.githubusercontent.com/komapper/komapper/v${komapper}/gradle/libs.versions.toml`;
+const response = await fetch(catalog);
+if (!response.ok) {
+	throw new Error(`${catalog}: ${response.status}`);
+}
+const toml = await response.text();
+const [kotlin, ksp] = ['kotlin', 'ksp'].map((name) => {
+	const version = new RegExp(`^${name} = "([0-9A-Za-z.-]+)"$`, 'm').exec(toml)?.[1];
+	if (!version) throw new Error(`No version of ${name} in ${catalog}`);
+	return version;
+});
 
 const replacements = [
 	[/(kotlin\("jvm"\) version ")[^"]*(")/g, kotlin],
@@ -37,16 +62,12 @@ for (const page of ['docs', 'ja/docs'].flatMap((dir) => pages.map((name) => `src
 	);
 }
 
-const versionsFile = new URL('versions.json', root);
-const versions = JSON.parse(readFileSync(versionsFile, 'utf8'));
 Object.assign(versions, { komapper, kotlin, ksp });
-const latest = versions.docs[0];
 if (latest.version !== `v${docsVersion}`) {
-	const major = (version) => version.split('.')[0];
-	if (major(latest.version) === `v${major(docsVersion)}`) {
-		versions.docs.shift();
+	if (isNewMajor) {
+		latest.url = `/v${major(latest.version)}/`;
 	} else {
-		latest.url = `/${major(latest.version)}/`;
+		versions.docs.shift();
 	}
 	versions.docs.unshift({ version: `v${docsVersion}`, url: latestUrl });
 }

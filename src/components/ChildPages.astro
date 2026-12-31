@@ -4,7 +4,9 @@ import { LinkCard } from '@astrojs/starlight/components';
 import { getCollection } from 'astro:content';
 
 const { id, sidebar } = Astro.locals.starlightRoute;
-const sectionPath = `/${id}/`;
+// Not empty only in an archived version.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sectionPath = `${base}/${id}/`;
 
 type Entry = (typeof sidebar)[number];
 const hrefs = (entries: Entry[]): string[] =>
@@ -14,7 +16,7 @@ const order = hrefs(sidebar);
 const position = (path: string) => order.findIndex((href) => href.startsWith(path));
 
 const children = (await getCollection('docs'))
-	.map((page) => ({ path: `/${page.id}/`, title: page.data.title, description: page.data.description }))
+	.map((page) => ({ path: `${base}/${page.id}/`, title: page.data.title, description: page.data.description }))
 	.filter(({ path }) => path.startsWith(sectionPath) && /^[^/]+\/$/.test(path.slice(sectionPath.length)))
 	.sort((a, b) => position(a.path) - position(b.path));
 ---

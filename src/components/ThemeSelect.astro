@@ -3,12 +3,20 @@
 import Default from '@astrojs/starlight/components/ThemeSelect.astro';
 import { docs } from '../../versions.json';
 
+// An archived version is served under its own path, such as `/v8/`, and is no longer the first one.
+const base = import.meta.env.BASE_URL;
+const versions =
+	base === '/'
+		? docs
+		: [{ version: 'latest', url: '/' }, { version: docs[0].version, url: base.replace(/\/?$/, '/') }, ...docs.slice(1)];
+const current = base === '/' ? 0 : 1;
+
 const label = Astro.currentLocale === 'ja' ? 'バージョンの選択' : 'Select version';
 ---
 
 <komapper-version-select>
 	<select aria-label={label} autocomplete="off">
-		{docs.map(({ version, url }, index) => <option value={url} selected={index === 0}>{version}</option>)}
+		{versions.map(({ version, url }, index) => <option value={url} selected={index === current}>{version}</option>)}
 	</select>
 </komapper-version-select>
 <Default />
@@ -20,7 +28,7 @@ const label = Astro.currentLocale === 'ja' ? 'バージョンの選択' : 'Selec
 			select.addEventListener('change', () => {
 				const url = select.value;
 				// Keep the current version selected when the reader comes back.
-				select.selectedIndex = 0;
+				select.selectedIndex = [...select.options].findIndex((option) => option.defaultSelected);
 				window.location.href = url;
 			});
 		}

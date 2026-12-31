@@ -7,12 +7,15 @@ import starlightLinksValidator from 'starlight-links-validator';
 const group = (label, ja, items) => ({ label, translations: { ja }, items });
 const pages = (base, names) => names.map((name) => `${base}/${name}`);
 
+// `npm run archive-version` sets this to build the current version as an old one, under a path such as `/v8/`.
+const archivePath = process.env.ARCHIVE_PATH;
+
 const analyticsId = 'G-5Q1TPK6BTP';
 
 export default defineConfig({
 	site: 'https://www.komapper.org',
 	trailingSlash: 'always',
-	redirects: { '/en': '/' },
+	...(archivePath ? { base: archivePath } : { redirects: { '/en': '/' } }),
 	markdown: {
 		processor: satteri({
 			features: {
@@ -31,6 +34,7 @@ export default defineConfig({
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/favicons/apple-touch-icon.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://www.komapper.org/background.png' } },
+				...(archivePath ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }] : []),
 				{ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${analyticsId}` } },
 				{
 					tag: 'script',
@@ -49,14 +53,17 @@ gtag('config', '${analyticsId}');`,
 				{ icon: 'x.com', label: 'X', href: 'https://x.com/komapper' },
 				{ icon: 'slack', label: 'Slack', href: 'https://kotlinlang.slack.com/messages/komapper/' },
 			],
-			editLink: { baseUrl: 'https://github.com/komapper/komapper-docs/edit/main/' },
+			...(archivePath
+				? { routeMiddleware: './src/archive-banner.ts' }
+				: { editLink: { baseUrl: 'https://github.com/komapper/komapper-docs/edit/main/' } }),
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css'],
 			components: {
 				Footer: './src/components/Footer.astro',
 				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
-			plugins: [starlightLinksValidator()],
+			// The links in the pages have no base path yet, so `npm run archive-version` checks them itself.
+			plugins: archivePath ? [] : [starlightLinksValidator()],
 			sidebar: [
 				...pages('docs', ['overview', 'quickstart', 'examples']),
 				group('Reference', 'リファレンス', [
