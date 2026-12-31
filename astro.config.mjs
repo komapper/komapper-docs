@@ -35,7 +35,6 @@ export default defineConfig({
 			favicon: '/favicons/favicon.ico',
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/favicons/apple-touch-icon.png' } },
-				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://www.komapper.org/background.png' } },
 				...(archivePath ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }] : []),
 				{ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${analyticsId}` } },
 				{
@@ -55,8 +54,9 @@ gtag('config', '${analyticsId}');`,
 				{ icon: 'x.com', label: 'X', href: 'https://x.com/komapper' },
 				{ icon: 'slack', label: 'Slack', href: 'https://kotlinlang.slack.com/messages/komapper/' },
 			],
+			routeMiddleware: ['./src/social-image.ts', ...(archivePath ? ['./src/archive-banner.ts'] : [])],
 			...(archivePath
-				? { routeMiddleware: './src/archive-banner.ts' }
+				? {}
 				: { editLink: { baseUrl: 'https://github.com/komapper/komapper-docs/edit/main/' } }),
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css'],
