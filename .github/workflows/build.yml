@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# The runs on main do not overlap, so that two deployments never mix their files.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,6 +29,13 @@ jobs:
       - run: npm ci
       # Fails on broken internal links and anchors.
       - run: npm run build
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 30
 
   infra:
     runs-on: ubuntu-latest
@@ -42,3 +54,56 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx cdk synth --quiet
+
+  # Only this job can get AWS credentials. It installs no npm packages and runs no code of the site.
+  deploy:
+    if: github.repository == 'komapper/komapper-docs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, infra]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+    env:
+      BUCKET: komapperdocs-sitebucket397a1860-zpve4dkwzpjj
+      DISTRIBUTION_ID: EB6P48MF52DOX
+      SITE_URL: https://d3m3y70tzkxa95.cloudfront.net
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      # The names of these files change with their content.
+      - name: Upload the hashed files
+        run: |
+          for dir in _astro pagefind/fragment pagefind/index; do
+            aws s3 cp "dist/$dir" "s3://$BUCKET/$dir" --recursive --only-show-errors \
+              --cache-control 'public, max-age=31536000, immutable'
+          done
+      # Browsers always check for a newer version. CloudFront keeps the files until the invalidation below.
+      - name: Upload the other files
+        run: |
+          aws s3 cp dist "s3://$BUCKET" --recursive --only-show-errors \
+            --exclude '_astro/*' --exclude 'pagefind/fragment/*' --exclude 'pagefind/index/*' \
+            --cache-control 'public, max-age=0, s-maxage=31536000, must-revalidate'
+      # Everything has just been uploaded, so `--delete` is the only effect of the sync. This comes before the
+      # invalidation, or CloudFront could cache a removed page again. Cached pages may still need the hashed files.
+      - name: Delete the old pages
+        run: |
+          aws s3 sync dist "s3://$BUCKET" --size-only --delete --only-show-errors \
+            --exclude '_astro/*' --exclude 'pagefind/*'
+      - name: Clear the CloudFront cache
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' \
+            --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+      - name: Delete the old hashed files
+        run: aws s3 sync dist "s3://$BUCKET" --size-only --delete --only-show-errors
+      - name: Check the site
+        run: |
+          curl -fsS --retry 3 "$SITE_URL/" | cmp - dist/index.html
+          curl -fsS --retry 3 "$SITE_URL/ja/docs/" | cmp - dist/ja/docs/index.html

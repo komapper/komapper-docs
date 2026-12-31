@@ -45,5 +45,6 @@ Always run `npm run build` before committing.
 
 - Each major.minor version has its own branch, and Netlify serves it. The production site is the latest
   version branch, so merging to `main` does not change https://www.komapper.org/
+- Merging to `main` deploys the site to AWS (the `deploy` job in `.github/workflows/build.yml`). It will replace Netlify
 - Branches up to `v8.0` are built with Hugo, and later ones with Starlight
 - To release, use the `release` skill (`.claude/skills/release/SKILL.md`)

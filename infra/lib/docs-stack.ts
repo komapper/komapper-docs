@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps, Validations } from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -56,6 +56,11 @@ export class DocsStack extends Stack {
 			errorResponses: [
 				{ httpStatus: 404, responseHttpStatus: 404, responsePagePath: '/404.html', ttl: Duration.minutes(1) },
 			],
+		});
+
+		Validations.of(distribution).acknowledge({
+			id: 'Annotation::@aws-cdk/aws-cloudfront-origins:listBucketSecurityRisk',
+			reason: 'defaultRootObject is set',
 		});
 
 		// GitHub Actions exchanges its short-lived token for this role, so no AWS key is stored in GitHub.
