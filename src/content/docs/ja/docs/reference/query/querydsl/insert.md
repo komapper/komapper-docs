@@ -432,6 +432,7 @@ disableSequenceAssignment
 
 queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
+R2DBCでは適用されません。
 
 returnGeneratedKeys
 : AUTO INCREMENTされたIDの値を返すかどうかです。デフォルトは`true`です。

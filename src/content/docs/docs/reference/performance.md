@@ -125,5 +125,6 @@ from the [`org.komapper.SqlWithArgs` log](/docs/reference/logging/#orgkomappersq
 or the [dryRun](/docs/reference/query/debugging/#dryrun) function.
 
 To prevent a query from running too long with JDBC, set the `queryTimeoutSeconds` option.
-Komapper does not apply `queryTimeoutSeconds` and `maxRows` with R2DBC,
-so use the timeout settings of the driver and `limit` instead.
+With R2DBC, Komapper does not apply `queryTimeoutSeconds` and `maxRows`.
+R2DBC has no setting for the maximum number of rows, so use `limit`.
+It sets timeouts for each connection and not for each query, so use the settings of the driver or the database.

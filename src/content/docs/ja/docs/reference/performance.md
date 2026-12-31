@@ -124,4 +124,6 @@ db.config.statisticManager.getStatistics()
 [dryRun](/ja/docs/reference/query/debugging/#dryrun)関数で取得してください。
 
 JDBCでクエリの実行時間を制限するには、`queryTimeoutSeconds`オプションを指定します。
-R2DBCでは`queryTimeoutSeconds`と`maxRows`が適用されないため、代わりにドライバのタイムアウト設定と`limit`を使ってください。
+R2DBCでは、`queryTimeoutSeconds`と`maxRows`は適用されません。
+R2DBCには最大行数の設定がないため、`limit`を使ってください。
+タイムアウトはクエリごとではなく接続ごとに設定する仕様なので、ドライバやデータベースの設定を使ってください。

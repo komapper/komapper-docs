@@ -99,7 +99,7 @@ UPDATEまたはDELETEのクエリに検索条件がないため、他の行を�
 `batch`と`multiple`の制限は[多くの行を追加する](/ja/docs/reference/performance/#insert-many-rows)を参照してください。
 
 メッセージがない場合は、引数なしの`count()`を`having`で使っていないか確認してください。
-代わりに`count(e.id)`のようにカラムを渡してください。
+Komapper 8.0.1以前では使えないため、代わりに`count(e.id)`のようにカラムを渡してください。
 
 ## 想定と違う結果 {#results}
 

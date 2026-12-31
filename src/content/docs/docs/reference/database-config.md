@@ -59,10 +59,12 @@ Default is `null` to indicate that the driver value should be used.
 maxRows
 : The maximum number of rows when a SELECT statement is issued.
 Default is `null` to indicate that the driver value should be used.
+Not applied with R2DBC.
 
 queryTimeoutSeconds
 : Query timeout in seconds. 
 Default is `null` to indicate that the driver value should be used.
+Not applied with R2DBC.
 
 suppressLogging
 : Whether to suppress SQL log output.

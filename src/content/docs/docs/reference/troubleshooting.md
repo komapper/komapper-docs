@@ -99,7 +99,7 @@ The database or driver does not support the feature, such as `returning` or `bat
 For the limits of `batch` and `multiple`, see [Insert many rows](/docs/reference/performance/#insert-many-rows).
 
 If there is no message, check whether `count()` without arguments is used in `having`.
-Pass a column instead, as in `count(e.id)`.
+Komapper 8.0.1 and earlier do not support this. Pass a column instead, as in `count(e.id)`.
 
 ## Unexpected results {#results}
 
