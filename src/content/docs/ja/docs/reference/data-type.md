@@ -189,6 +189,78 @@ example.PhoneNumberTypeConverter
 
 この例では1つのクラスのみを登録していますが、行を分けて記載すれば複数のクラスをまとめて登録できます。
 
+### オブジェクトをJSON文字列として保存する {#json-string-conversion}
+
+オブジェクトをJSON文字列として保存するには、変換処理を基底クラスに1回だけ書きます。
+型ごとに変換処理を繰り返し書く必要はありません。
+
+次の例では[kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)を使いますが、他のJSONライブラリも使えます。
+
+```kotlin
+package example
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import org.komapper.core.spi.DataTypeConverter
+import kotlin.reflect.KType
+import kotlin.reflect.typeOf
+
+@Serializable
+data class Address(val city: String, val street: String)
+
+@Serializable
+data class Profile(val name: String, val tags: List<String>)
+
+abstract class JsonConverter<T : Any>(
+    override val exteriorType: KType,
+    private val serializer: KSerializer<T>,
+) : DataTypeConverter<T, String> {
+    override val interiorType: KType = typeOf<String>()
+
+    override fun unwrap(exterior: T): String {
+        return Json.encodeToString(serializer, exterior)
+    }
+
+    override fun wrap(interior: String): T {
+        return Json.decodeFromString(serializer, interior)
+    }
+}
+```
+
+型ごとに、基底クラスを継承したクラスを追加します。
+
+```kotlin
+class AddressConverter : JsonConverter<Address>(typeOf<Address>(), Address.serializer())
+
+class ProfileConverter : JsonConverter<Profile>(typeOf<Profile>(), Profile.serializer())
+```
+
+基底クラスを除くクラスを`META-INF/services/org.komapper.core.spi.DataTypeConverter`に登録します。
+
+```
+example.AddressConverter
+example.ProfileConverter
+```
+
+登録するクラスは`object`ではなく、引数なしのpublicなコンストラクタを持つ`class`でなければいけません。
+
+これで、エンティティクラスのプロパティの型として使えます。
+
+```kotlin
+@KomapperEntity
+data class Customer(
+    @KomapperId val id: Int,
+    val address: Address,
+    val profile: Profile?,
+)
+```
+
+:::note
+JSONは`String`として読み書きされるため、カラムには`VARCHAR`などの文字列型を使ってください。
+PostgreSQLの`jsonb`のようなJSON専用の型を使うには、代わりに[ユーザー定義のデータ型](#user-defined-data-types)を作成してください。
+:::
+
 ## Value class {#value-classes}
 
 value classを利用する場合、value classの内側の型がマッピングに利用されます。
