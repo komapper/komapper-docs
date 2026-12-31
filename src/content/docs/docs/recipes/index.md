@@ -248,7 +248,7 @@ This runs two queries regardless of the number of departments.
 To use the same table twice in a query, create another metamodel with `clone`:
 
 ```kotlin
-val manager = Meta.employee.clone(table = "employee")
+val manager = Meta.employee.clone()
 
 val names: List<Pair<String?, String?>> = db.runQuery {
     QueryDsl.from(e)

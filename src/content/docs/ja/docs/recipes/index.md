@@ -247,7 +247,7 @@ select t0_.id, t0_.name, t0_.salary, t0_.manager_id, t0_.department_id, t0_.vers
 1つのクエリで同じテーブルを2回使うには、`clone`で別のメタモデルを作ります。
 
 ```kotlin
-val manager = Meta.employee.clone(table = "employee")
+val manager = Meta.employee.clone()
 
 val names: List<Pair<String?, String?>> = db.runQuery {
     QueryDsl.from(e)
