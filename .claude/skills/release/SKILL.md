@@ -37,6 +37,8 @@ pages of the previous version.
    - `versions.json`: `komapper`, `kotlin`, and `ksp`. For a new minor version, the first entry of `docs` is replaced.
      For a new major version, an entry is added, and the previous one gets a path such as `/v8/`.
    - The six pages (en/ja `quickstart`, `annotation-processing`, `gradle-plugin`) show the new versions.
+   - The workflow does not change the required versions in the text, such as "Kotlin 2.4.0 or later" in `overview`. If the
+     release changes the minimum version of Kotlin, Java, or another tool, correct these pages on the same branch.
    - `archive/`: one new file for a new major version, and no change otherwise.
 2. If the workflow created the pull request, its checks wait until a person selects "Approve workflows to run" there.
 3. When the checks pass, ask the user to approve the merge, then merge. This deploys the site to AWS.

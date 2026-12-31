@@ -73,6 +73,8 @@ jobs:
           git switch --create "release-$VERSION"
           git commit --message "Release $VERSION"
           git push origin "release-$VERSION"
+          # Without the pull request, the branch would only block the next run.
           gh pr create --title "Release $VERSION" --body "The documentation for Komapper $VERSION. Merging this publishes it.
 
-          The checks start after someone with write access selects \"Approve workflows to run\"."
+          The checks start after someone with write access selects \"Approve workflows to run\"." ||
+            { git push origin --delete "release-$VERSION"; exit 1; }
