@@ -92,13 +92,16 @@ step 5, and both sites work during the change.
    appends the domain to the name, enter the name without `.komapper.org`. The certificate is usually issued within
    minutes, and the deployment goes on. Route 53 has the same record, which is used for the renewals.
 
+   If the deployment fails or is canceled, the hosted zone stays, and the next deployment creates another one with other
+   name servers. Delete the old zone in the Route 53 console, and use only the latest `NameServers` output below.
+
 4. Check the new site before the public sees it. `--connect-to` sends the requests to CloudFront:
 
    ```bash
    cloudfront=d3m3y70tzkxa95.cloudfront.net
    curl -sI --connect-to "::$cloudfront:" https://www.komapper.org/docs/quickstart/   # 200
    curl -sI --connect-to "::$cloudfront:" https://komapper.org/docs/                  # 301 to www.komapper.org
-   curl -sI --connect-to "::$cloudfront:" https://v5-3.komapper.org/docs/             # 301 to /v5/docs/
+   curl -sI --connect-to "::$cloudfront:" https://v5-3.komapper.org/docs/             # 302 to /v5/docs/
    ```
 
    Then ask one of the name servers in the `NameServers` output for the records:
@@ -112,7 +115,8 @@ step 5, and both sites work during the change.
    notice the change within a few hours, up to two days.
 
 To go back, set the name servers at XServer to `dns1.p06.nsone.net` to `dns4.p06.nsone.net` again. Keep the site and the
-DNS zone in Netlify for that.
+DNS zone in Netlify for that. The certificate of Netlify expires on 2027-03-31, and Netlify probably cannot renew it while
+the domain is elsewhere. After that date, HTTPS may fail for a while when you go back.
 
 ## Changes to the stack
 

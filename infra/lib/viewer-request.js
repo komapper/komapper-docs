@@ -28,14 +28,15 @@ function handler(event) {
 
 // `komapper.org` and the other subdomains lead to the same page of www.komapper.org.
 // The old versions used to have their own subdomains: `v5-3.komapper.org/docs/` -> `/v5/docs/` on the main site.
-// The last version of each major version is kept. v0 and v1 are gone. v8 is the current
-// version, and its redirect is temporary because it changes to `/v8/` when v9 is released.
+// The last version of each major version is kept. v0 and v1 are gone, and v8 is the current version.
+// These redirects are temporary: Netlify has no `/v5/`, so browsers must not remember them if the domain goes back to
+// Netlify, and the one of v8 changes to `/v8/` when v9 is released.
 function redirectToMainSite(host, uri, querystring) {
 	const version = /^v(\d+)-\d+\./.exec(host);
 	const major = version ? Number(version[1]) : null;
 	const prefix = major >= 2 && major <= 7 ? '/v' + major : '';
 	const page = major === 0 || major === 1 ? '/' : '/' + uri.replace(/^\//, '');
-	return redirect('https://www.komapper.org' + prefix + page + querystring, major >= 8 ? 302 : 301);
+	return redirect('https://www.komapper.org' + prefix + page + querystring, version ? 302 : 301);
 }
 
 function redirect(location, statusCode) {
