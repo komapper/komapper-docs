@@ -14,6 +14,9 @@ The instructions here assume you're familiar with basic GitHub workflows.
 4. Wait for the checks. They build the site and fail if an internal link or an anchor is broken.
 5. When the PR is merged, the changes are published within a few minutes.
 
+If you describe a feature that is not released yet, start from the `next` branch and set it as the base of your PR. These
+changes are published with the next release of Komapper.
+
 ## Updating a single page
 
 If you've just spotted something you'd like to change while using the docs, there is a shortcut for you:
