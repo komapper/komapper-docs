@@ -9,71 +9,27 @@
     },
     {
       "version": "v7.0",
-      "url": "https://v7-0.komapper.org/"
+      "url": "/v7/"
     },
     {
       "version": "v6.1",
-      "url": "https://v6-1.komapper.org/"
-    },
-    {
-      "version": "v6.0",
-      "url": "https://v6-0.komapper.org/"
+      "url": "/v6/"
     },
     {
       "version": "v5.7",
-      "url": "https://v5-7.komapper.org/"
-    },
-    {
-      "version": "v5.6",
-      "url": "https://v5-6.komapper.org/"
-    },
-    {
-      "version": "v5.5",
-      "url": "https://v5-5.komapper.org/"
-    },
-    {
-      "version": "v5.4",
-      "url": "https://v5-4.komapper.org/"
-    },
-    {
-      "version": "v5.3",
-      "url": "https://v5-3.komapper.org/"
-    },
-    {
-      "version": "v5.2",
-      "url": "https://v5-2.komapper.org/"
-    },
-    {
-      "version": "v5.1",
-      "url": "https://v5-1.komapper.org/"
-    },
-    {
-      "version": "v5.0",
-      "url": "https://v5-0.komapper.org/"
+      "url": "/v5/"
     },
     {
       "version": "v4.0",
-      "url": "https://v4-0.komapper.org/"
+      "url": "/v4/"
     },
     {
       "version": "v3.1",
-      "url": "https://v3-1.komapper.org/"
-    },
-    {
-      "version": "v3.0",
-      "url": "https://v3-0.komapper.org/"
+      "url": "/v3/"
     },
     {
       "version": "v2.2",
-      "url": "https://v2-2.komapper.org/"
-    },
-    {
-      "version": "v2.1",
-      "url": "https://v2-1.komapper.org/"
-    },
-    {
-      "version": "v2.0",
-      "url": "https://v2-0.komapper.org/"
+      "url": "/v2/"
     }
   ]
 }

@@ -36,8 +36,10 @@ Releases a new version of https://www.komapper.org/ following the process descri
 ## 3. Release on main
 
 1. Run `npm ci`, then `npm run release-version -- <VERSION> <KOTLIN> <KSP>`. This updates the version numbers
-   in the pages and in `versions.json`. For a new major.minor version it also inserts `NEW_BRANCH`
-   at the top of the `docs` list in `versions.json` and moves `OLD_BRANCH` to its subdomain URL.
+   in the pages and in `versions.json`. For a new major.minor version it also puts `NEW_BRANCH`
+   at the top of the `docs` list in `versions.json`. `OLD_BRANCH` is removed from the list if it has the same major
+   version, and gets a URL such as `/v8/` otherwise. In that case, the pages of `OLD_BRANCH` must be added to
+   `archive/` (see `archive/README.md`). There is no step for this yet, so stop and ask the user.
 2. Run `npm run build`, then review `git diff` and confirm it has the expected shape:
    - `versions.json`: the three version numbers, and the `docs` list updated as described above.
    - The six pages (en/ja `quickstart`, `annotation-processing`, `gradle-plugin`) show the new versions.
@@ -102,7 +104,7 @@ The steps depend on what `OLD_BRANCH` is built with.
 
 - Automatic deploy subdomains are enabled (`branch_deploy_custom_domain = "komapper.org"`,
   verified June 2026): every branch deploy is served at `<branch-slug>.komapper.org`, and
-  branch `v6.1` slugifies to `v6-1`, matching the URL scheme used in `versions.json`.
+  branch `v6.1` slugifies to `v6-1`.
   So no action is needed — just check that `https://OLD_SUBDOMAIN/` resolves after the
   `OLD_BRANCH` branch deploy finishes.
 - Fallback if `branch_deploy_custom_domain` is no longer set: the user must add the subdomain

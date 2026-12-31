@@ -5,7 +5,8 @@ An [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html) app that create
 - **S3 bucket**: holds the built files. It is private and is kept even if the stack is deleted.
   Overwritten and deleted files can be restored for 30 days.
 - **CloudFront distribution**: serves the bucket over HTTPS. A CloudFront Function (`lib/viewer-request.js`)
-  reads `/docs/` from `/docs/index.html` and redirects `/docs` to `/docs/`.
+  reads `/docs/` from `/docs/index.html` and redirects `/docs` to `/docs/`. It also redirects the subdomains of the old
+  versions, such as `v5-3.komapper.org`, to `/v5/`. This has no effect until the domain points to CloudFront.
 - **IAM role for GitHub Actions**: can update the bucket and the CloudFront cache, only from the `main` branch.
   It uses OIDC, so no AWS key is stored in GitHub.
 
