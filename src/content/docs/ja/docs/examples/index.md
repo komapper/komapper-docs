@@ -11,6 +11,8 @@ JDBC接続、R2DBC接続、
 [Spring Boot](https://spring.io/projects/spring-boot) 連携、
 [Ktor](https://ktor.io/) 連携など、実行可能なサンプルアプリケーションをいくつか提供します。
 
+よくある用途の短いコード例は[レシピ](/ja/docs/recipes/)を参照してください。
+
 ## 必要要件 {#prerequisites}
 
 サンプルアプリケーションの動作に必要な要件です。
@@ -60,7 +62,8 @@ $ ./gradlew :console-r2dbc:run
 
 このプロジェクトは、JDBCを使ってPostgreSQLデータベースにアクセスするQuarkusのウェブアプリケーションです。
 
-詳細は [README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md) をご覧ください。
+詳細は [README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md) と
+[Quarkus](/ja/docs/reference/quarkus/) をご覧ください。
 
 ### spring-boot-jdbc
 
@@ -135,7 +138,7 @@ MySQLからもPostgreSQLからも生成する場合は次のコマンドを実�
 $ ./gradlew :codegen:komapperGenerator
 ```
 
-生成コードは `codgen/src/main/kotlin` の下に出力されます。
+生成コードは `codegen/src/main/kotlin` の下に出力されます。
 
 ### comparison-with-exposed
 

@@ -3,29 +3,176 @@ title: Welcome to Komapper
 description: JDBC と R2DBC のための Kotlin ORM
 template: splash
 hero:
-  tagline: サーバーサイドKotlinのデータベースアクセスを簡単に！
+  tagline: サーバーサイドKotlinのためのタイプセーフなORM。クエリをKotlinで書き、JDBCでもR2DBCでも実行できます。
   image:
     file: ../../../assets/logo.svg
     alt: Komapper
   actions:
+    - text: クイックスタート
+      link: /ja/docs/quickstart/
+      icon: right-arrow
     - text: ドキュメント
       link: /ja/docs/
-      icon: right-arrow
+      variant: secondary
     - text: リポジトリ
       link: https://github.com/komapper/komapper
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 import Supporters from '@components/Supporters.astro';
 
 KomapperはサーバーサイドKotlinのためのORMライブラリです。
+データクラスをデータベースのテーブルにマッピングし、タイプセーフなクエリに必要なコードを[KSP](https://github.com/google/ksp)でコンパイル時に生成します。
+SQLはクエリを実行したときにだけ発行されるので、データベースに何が送られるのかが常に明確です。
+
+## Komapperの使い方 {#how-it-works}
+
+### 1. データクラスをテーブルにマッピングする {#define-entities}
+
+普通の不変なデータクラスにアノテーションを付けます。基底クラスの継承は不要です。
+
+```kotlin
+@KomapperEntity
+data class Department(
+    @KomapperId @KomapperAutoIncrement
+    val id: Int = 0,
+    val name: String,
+)
+
+@KomapperEntity
+data class Employee(
+    @KomapperId @KomapperAutoIncrement
+    val id: Int = 0,
+    val name: String,
+    val salary: Int,
+    val departmentId: Int,
+)
+```
+
+### 2. Kotlinでクエリを組み立てる {#build-a-query}
+
+エンティティクラスごとに、`Meta.employee`のようなメタモデルが生成されます。
+クエリはメタモデルのプロパティを使って書くので、プロパティ名の間違いや異なる型の比較はコンパイルエラーになります。
+
+```kotlin
+val e = Meta.employee
+val d = Meta.department
+
+val query = QueryDsl.from(e)
+    .innerJoin(d) { e.departmentId eq d.id }
+    .where {
+        d.name eq "Sales"
+        e.salary greaterEq 3000
+    }
+    .orderBy(e.name)
+```
+
+### 3. JDBCまたはR2DBCで実行する {#run-the-query}
+
+クエリは不変の値で、実行からは分離されています。同じクエリをどちらのAPIでも実行できます。
+
+<Tabs syncKey="connectivity">
+	<TabItem label="JDBC">
+```kotlin
+val db = JdbcDatabase("jdbc:h2:mem:example;DB_CLOSE_DELAY=-1")
+
+val employees: List<Employee> = db.withTransaction {
+    db.runQuery { query }
+}
+```
+	</TabItem>
+	<TabItem label="R2DBC">
+```kotlin
+// in a suspending function
+val db = R2dbcDatabase("r2dbc:h2:mem:///example;DB_CLOSE_DELAY=-1")
+
+val employees: List<Employee> = db.withTransaction {
+    db.runQuery { query }
+}
+```
+	</TabItem>
+</Tabs>
+
+どちらの場合も、次のSQLが発行されます（改行は見やすさのために加えています）。
+
+```sql
+select t0_.id, t0_.name, t0_.salary, t0_.department_id
+from employee as t0_
+inner join department as t1_ on (t0_.department_id = t1_.id)
+where t1_.name = ? and t0_.salary >= ?
+order by t0_.name asc
+```
+
+## Komapperの特長 {#features}
 
 <CardGrid>
-	<Card title="JDBC & R2DBC support!" icon="seti:db">
-		ほとんど同じAPIでJDBCとR2DBCの両方を扱えます。
+	<Card title="コンパイル時に検証" icon="approve-check">
+		マッピングの検証とメタモデルの生成はビルド時に行われます。コアモジュールはリフレクションを使いません。[アノテーションプロセッシング](/ja/docs/reference/annotation-processing/)
 	</Card>
+	<Card title="隠れたSQLがない" icon="magnifier">
+		永続化コンテキスト、遅延ローディング、ダーティチェックはありません。SQLは、実行したクエリからのみ発行されます。[他のORMとの比較](/ja/docs/overview/#comparison-with-other-orms)
+	</Card>
+	<Card title="JDBCとR2DBCに対応" icon="seti:db">
+		ブロッキングとリアクティブのAPIはほとんど同じです。ライブラリを学び直さずに移行できます。[データベース](/ja/docs/reference/database/)
+	</Card>
+	<Card title="合成可能なクエリ" icon="puzzle">
+		既存のクエリを基に別のクエリを作ったり、複数のクエリを1つにまとめたりできます。[クエリの合成](/ja/docs/reference/query/composition/)
+	</Card>
+	<Card title="Kotlinのための設計" icon="seti:kotlin">
+		データクラス、Value Class、コルーチンを自然に扱えます。引数なしコンストラクタや可変プロパティは不要です。[エンティティクラス](/ja/docs/reference/entity-class/)
+	</Card>
+	<Card title="Spring BootとQuarkus" icon="rocket">
+		Spring Boot用のスターターが、データソースやトランザクションと連動させます。Quarkusにも対応しています。[スターター](/ja/docs/reference/starter/)、[Quarkus](/ja/docs/reference/quarkus/)
+	</Card>
+</CardGrid>
+
+## 必要なときはSQLを直接書く {#sql-templates}
+
+SQLのほうが表現しやすいクエリには、[SQLテンプレート](/ja/docs/reference/query/querydsl/template/)を使えます。
+パラメータや条件分岐はSQLのコメントとして書くため、テンプレートは有効なSQLのままで、データベースのツールでもそのまま試せます。
+
+```kotlin
+val sql = """
+    select name, salary from employee
+    where
+    /*%if minSalary != null */
+        salary >= /* minSalary */0
+    /*%end*/
+    order by name
+"""
+
+val query = QueryDsl.fromTemplate(sql)
+    .bind("minSalary", 3000)
+    .select { row -> row.getNotNull<String>("name") to row.getNotNull<Int>("salary") }
+```
+
+## サポートするデータベース {#supported-databases}
+
+JDBCとR2DBCの両方で、以下のデータベースをサポートします。バージョンは[ダイアレクト](/ja/docs/reference/dialect/)を参照してください。
+
+- H2 Database Engine
+- MariaDB
+- MySQL
+- Oracle Database
+- PostgreSQL
+- SQL Server
+
+利用するには、Kotlin 2.4.0以上、JRE 17以上、Gradle 8.2以上が必要です。
+
+## 次のステップ {#next-steps}
+
+<CardGrid>
+	<LinkCard title="クイックスタート" href="/ja/docs/quickstart/" description="Komapperを使う小さなアプリケーションを作る" />
+	<LinkCard title="概要" href="/ja/docs/overview/" description="主要な概念と、HibernateやExposedとの違いを知る" />
+	<LinkCard title="サンプルアプリケーション" href="/ja/docs/examples/" description="Spring Boot、Quarkus、Ktorなどを使った例を見る" />
+	<LinkCard title="リファレンス" href="/ja/docs/reference/" description="エンティティクラス、クエリ、トランザクション、設定を調べる" />
+</CardGrid>
+
+## コミュニティ {#community}
+
+<CardGrid>
 	<Card title="Contributions welcome!" icon="github">
 		[Pull Request](https://github.com/komapper/komapper/pulls)をお待ちしています。
 	</Card>

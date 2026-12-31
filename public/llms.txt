@@ -8,6 +8,7 @@ Komapper provides a modern approach to database access in Kotlin applications. I
 
 - [Overview](https://www.komapper.org/docs/overview/): Introduction to Komapper's features and philosophy
 - [Quickstart](https://www.komapper.org/docs/quickstart/): Getting started guide with minimal setup
+- [Recipes](https://www.komapper.org/docs/recipes/): Short code examples for search, pagination, relationships, aggregation, and transactions
 - [Examples](https://www.komapper.org/docs/examples/): Sample applications demonstrating various use cases
 - [Reference](https://www.komapper.org/docs/reference/): Comprehensive API documentation
 
@@ -25,6 +26,8 @@ Komapper provides a modern approach to database access in Kotlin applications. I
 - [Dialects](https://www.komapper.org/docs/reference/dialect/): Database-specific features
 - [Transactions](https://www.komapper.org/docs/reference/transaction/): Transaction management
 - [Logging](https://www.komapper.org/docs/reference/logging/): Query and transaction logging
+- [Performance](https://www.komapper.org/docs/reference/performance/): Connection pools, bulk inserts, and finding slow queries
+- [Troubleshooting](https://www.komapper.org/docs/reference/troubleshooting/): Common errors and how to fix them
 
 ## Query System
 
@@ -46,6 +49,7 @@ Komapper provides a modern approach to database access in Kotlin applications. I
 ## Integration
 
 - [Spring Boot Starter](https://www.komapper.org/docs/reference/starter/): Auto-configuration for Spring Boot
+- [Quarkus](https://www.komapper.org/docs/reference/quarkus/): Extension for Quarkus
 - [Gradle Plugin](https://www.komapper.org/docs/reference/gradle-plugin/): Generate entities from database schemas
 
 ## Optional

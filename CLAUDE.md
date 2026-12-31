@@ -31,6 +31,8 @@ Always run `npm run build` before committing.
 - `archive/`: old versions as built files, which `npm run build` extracts into paths such as `dist/v7/` (see
   `archive/README.md`)
 - `public/`: files served as they are, including the hand-written `llms.txt`
+- `renovate.json`, `.npmrc`, `infra/.npmrc`: dependency updates by Renovate, which waits 7 days after a release. `npm install`
+  also ignores younger releases (npm 11.10 or later)
 - `infra/`: AWS CDK app for the hosting on S3 and CloudFront, and the DNS (see `infra/README.md`). Do not run
   `cdk deploy`; the maintainer reviews `cdk diff` and deploys
 
