@@ -329,6 +329,7 @@ KomapperはJDBCとR2DBCの両方で以下のデータベースをサポートし
 ## 次に見るべきドキュメント {#where-should-i-go-next}
 
 * [クイックスタート](/ja/docs/quickstart/)
+* [レシピ](/ja/docs/recipes/): よくある用途の短いコード例
 * [サンプルアプリケーション](/ja/docs/examples/)
 * [リファレンス](/ja/docs/reference/)
 * [移行ガイド](https://github.com/komapper/komapper/wiki)（英語）: 以前のメジャーバージョンからアップグレードする場合に参照してください
