@@ -106,8 +106,8 @@ There are two key points in this build script:
 
 `com.google.devtools.ksp` is a plugin for [Kotlin Symbol Processing API](https://github.com/google/ksp).
 It is required for code generation at compile time.
-The value before the hyphen in the plugin version number 
-must be equal to or greater than the version of Kotlin you are using.
+KSP 2.3.0 and later are versioned independently of Kotlin,
+so the version numbers of the two plugins do not have to match.
 
 The following is an overview of each of the Komapper modules specified in the `dependencies` block:
 
@@ -317,6 +317,7 @@ So you can execute `./gradlew build` and `./gradlew run` instead of `gradle buil
 
 ## Where should I go next? {#where-should-i-go-next}
 
+* [Recipes](/docs/recipes/): Short code examples for common use cases
 * [Examples](/docs/examples/): More sample applications, including Spring Boot, Quarkus, and Ktor
 * [Queries](/docs/reference/query/): All supported query types in detail
 * [Entity Classes](/docs/reference/entity-class/): All mapping annotations in detail

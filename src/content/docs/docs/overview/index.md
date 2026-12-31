@@ -216,8 +216,7 @@ See also [Starters](/docs/reference/starter/).
 
 Komapper also works with Quarkus.
 The Quarkus integration requires Quarkus 4 and JRE 21 or later.
-See the quarkus-jdbc project in the
-[komapper-examples](https://github.com/komapper/komapper-examples) repository for an example.
+See [Quarkus](/docs/reference/quarkus/) for details.
 
 ## Core concepts {#core-concepts}
 
@@ -348,6 +347,7 @@ supported versions and data type mappings.
 ## Where should I go next? {#where-should-i-go-next}
 
 * [Quickstart](/docs/quickstart/): Get started with Komapper
-* [Examples](/docs/examples/): Check out some example code!
+* [Recipes](/docs/recipes/): Short code examples for common use cases
+* [Examples](/docs/examples/): Complete sample applications
 * [Reference](/docs/reference/): Learn about each feature in detail
 * [Migration guides](https://github.com/komapper/komapper/wiki): Upgrade from an earlier major version of Komapper

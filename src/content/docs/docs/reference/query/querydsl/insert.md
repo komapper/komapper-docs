@@ -450,6 +450,7 @@ disableSequenceAssignment
 
 queryTimeoutSeconds
 : Query timeout in seconds. Default is `null` to indicate that the driver value should be used.
+Not applied with R2DBC.
 
 returnGeneratedKeys
 : Whether to return the auto-incremented ID value. Default is `true`.

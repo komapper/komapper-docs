@@ -45,6 +45,7 @@ val query: Query<Unit> = QueryDsl.executeScript("""
 
 queryTimeoutSeconds
 : クエリタイムアウトの秒数です。デフォルトは`null`でドライバの値を使うことを示します。
+R2DBCでは適用されません。
 
 suppressLogging
 : SQLのログ出力を抑制するかどうかです。デフォルトは`null`で[executionOptions](/ja/docs/reference/database-config/#executionoptions)の`suppressLogging`の値を使うことを示します。

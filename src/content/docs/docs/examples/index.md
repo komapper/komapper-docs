@@ -9,6 +9,8 @@ We provide several sample applications including JDBC access, R2DBC access,
 [Spring Boot](https://spring.io/projects/spring-boot) integration, 
 [Ktor](https://ktor.io/) integration.
 
+For short code examples of common use cases, see [Recipes](/docs/recipes/).
+
 ## Requirements {#prerequisites}
 
 These are requirements for running the sample applications:
@@ -55,7 +57,8 @@ $ ./gradlew :console-r2dbc:run
 
 This project is a Quarkus web application that uses JDBC to access PostgreSQL database.
 
-See[README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md) for more details.
+See [README](https://github.com/komapper/komapper-examples/blob/main/quarkus-jdbc/README.md)
+and [Quarkus](/docs/reference/quarkus/) for more details.
 
 ### spring-boot-jdbc
 
@@ -99,7 +102,7 @@ $ ./gradlew :repository-pattern-jdbc:check
 
 ### codegen
 
-This project uses the [Gradle plugin](/docs/reference/gradle-plugin/).
+This project uses the [Gradle plugin](/docs/reference/gradle-plugin/)
 to generate the source code for entity classes from database metadata.
 
 :::note
@@ -122,13 +125,13 @@ To generate code from PostgreSQL, issue the following command:
 $ ./gradlew :codegen:komapperPostgresqlGenerator
 ```
 
-To generate code from both MySQL and PostgreSQL at onece, execute the following command:
+To generate code from both MySQL and PostgreSQL at once, execute the following command:
 
 ```sh
 $ ./gradlew :codegen:komapperGenerator
 ```
 
-The generated code will be output under `codgen/src/main/kotlin`.
+The generated code will be output under `codegen/src/main/kotlin`.
 
 ### comparison-with-exposed
 
@@ -162,7 +165,7 @@ Where you are prompted to sign in, you can use the following username and passwo
 
 ### kweet
 
-This project is a Spring Boot web application that uses R2DBC to access the database.
+This project is a Ktor web application that uses R2DBC to access the database.
 
 The application is based on [Kweet](https://github.com/ktorio/ktor-samples/tree/main/kweet),
 which was created by the Ktor team.

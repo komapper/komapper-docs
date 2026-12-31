@@ -73,6 +73,7 @@ The options that can be specified are as follows:
 
 queryTimeoutSeconds
 : Default is `null` to indicate that the driver value should be used.
+Not applied with R2DBC.
 
 suppressLogging
 : Whether to suppress SQL log output.

@@ -105,7 +105,7 @@ tasks {
 
 `com.google.devtools.ksp`は [Kotlin Symbol Processing API](https://github.com/google/ksp) のプラグインです。
 コンパイル時のコード生成に必要です。
-プラグインのバージョン番号内のハイフンより前の値は、使用するKotlinのバージョンと等しいかより大きな値でなければいけません。
+KSP 2.3.0以降のバージョン番号はKotlinから独立しているため、2つのプラグインのバージョンを一致させる必要はありません。
 
 `dependencies`ブロックで指定するKomapperのモジュールのそれぞれの概要は以下の通りです。
 
@@ -320,6 +320,7 @@ $ ./gradlew run
 
 ## 次に見るべきドキュメント {#where-should-i-go-next}
 
+* [レシピ](/ja/docs/recipes/): よくある用途の短いコード例
 * [サンプルアプリケーション](/ja/docs/examples/): Spring Boot、Quarkus、Ktorなどのサンプル
 * [クエリ](/ja/docs/reference/query/): サポートするすべてのクエリの詳細
 * [エンティティクラス](/ja/docs/reference/entity-class/): マッピング用アノテーションの詳細
