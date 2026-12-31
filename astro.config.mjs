@@ -22,6 +22,8 @@ export default defineConfig({
 				// Enables explicit heading IDs, such as `## Overview {#overview}`.
 				headingAttributes: true,
 				directive: true,
+				// Enables definition lists: a term, and `: description` on the next line.
+				definitionList: true,
 			},
 		}),
 	},
