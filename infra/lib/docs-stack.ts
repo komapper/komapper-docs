@@ -87,17 +87,17 @@ export class DocsStack extends Stack {
 			new route53.ARecord(this, `${id}A`, { zone, recordName, target });
 			new route53.AaaaRecord(this, `${id}Aaaa`, { zone, recordName, target });
 		}
-		// These records are copied from Netlify DNS.
 		new route53.TxtRecord(this, 'ApexTxt', {
 			zone,
 			values: [
 				'google-site-verification=NqfSgbx31nDKrJXUSCdSMCT4mm5Z7t7HQEM_uOHdDp8',
 				// Proves to Maven Central that the project owns the domain
 				'OSSRH-66070',
-				'v=spf1 +a:sv7658.xserver.jp +a:komapper.org +mx ~all',
+				// The domain has no e-mail: nobody may send as it, and the MX record below refuses incoming messages.
+				'v=spf1 -all',
 			],
 		});
-		new route53.MxRecord(this, 'ApexMx', { zone, values: [{ priority: 0, hostName: `${domain}.` }] });
+		new route53.MxRecord(this, 'ApexMx', { zone, values: [{ priority: 0, hostName: '.' }] });
 
 		// GitHub Actions exchanges its short-lived token for this role, so no AWS key is stored in GitHub.
 		const github = new iam.OidcProviderNative(this, 'GitHub', {

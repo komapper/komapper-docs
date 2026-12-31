@@ -82,7 +82,8 @@ The registrar of komapper.org is XServer, and its name servers are those of Netl
 step 5, and both sites work during the change.
 
 1. In Netlify, open Domain management → komapper.org → DNS records, and compare them with the records in
-   `lib/docs-stack.ts`. Add those that are missing, except for the ones that Netlify manages (type `NETLIFY`).
+   `lib/docs-stack.ts`. Add those that are missing, except for the ones that Netlify manages (type `NETLIFY`). The MX and
+   SPF records differ on purpose, because the domain has no e-mail.
 
 2. Review `npx cdk diff`, then run `npx cdk deploy`. **It stops at the certificate** until the next step is done.
 
