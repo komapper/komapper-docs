@@ -22,7 +22,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Release steps
 
 Merging to `main` publishes the site at https://www.komapper.org/, which runs on AWS. See
-[infra/README.md](infra/README.md).
+[infra/README.md](infra/README.md). Pages about unreleased features go to the `next` branch, and are published with the
+next minor or major version.
 
 To release the documentation of a new Komapper version, run the
 [Release workflow](https://github.com/komapper/komapper-docs/actions/workflows/release.yml) with the version, such as

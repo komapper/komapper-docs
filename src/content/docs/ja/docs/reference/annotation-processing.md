@@ -52,7 +52,7 @@ ksp {
   arg("komapper.metaObject", "example.Metamodels")
   arg("komapper.alwaysQuote", "true")
   arg("komapper.enableEntityMetamodelListing", "true")
-  arg("komapper.enableEntityStoreContext", "false")
+  arg("komapper.enableEntityStoreContext", "true")
   arg("komapper.enableEntityProjection", "true")  
 }
 ```
@@ -133,12 +133,10 @@ val metamodels: List<EntityMetamodel<*, *, *>> = EntityMetamodels.list(Meta)
 ### komapper.enableEntityStoreContext
 
 `EntityStore`のコンテキストを有効にするかどうかです。
-デフォルト値は`true`です。
+デフォルト値は`false`です。
 
-有効な場合、[context parameter](https://kotlinlang.org/docs/context-parameters.html)
+`true`を設定すると、[context parameter](https://kotlinlang.org/docs/context-parameters.html)
 を利用する[Association API](/ja/docs/reference/association/)のコードを生成します。
-生成されたコードにはKotlinの言語バージョン2.4以上が必要です。
-プロジェクトでそれより前の言語バージョンを指定している場合は`false`を設定してください。
 
 [context parameterを使った走査のコード](/ja/docs/reference/association/#example-navigation-code-using-context-receiver) も参照ください。
 

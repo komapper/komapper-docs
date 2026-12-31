@@ -16,20 +16,26 @@ Run the `Release` workflow (`.github/workflows/release.yml`) on `main` with the 
 gh workflow run release.yml --ref main -f version=<VERSION>
 ```
 
-It updates the version numbers, builds the site, and opens a pull request from the branch `release-<VERSION>`. For a new
-major version, it first saves the current version to `archive/`, so that it stays available under a path such as `/v8/`.
+It updates the version numbers, builds the site, and opens a pull request from the branch `release-<VERSION>`.
+
+- For a new major version, it first saves the current version to `archive/`, so that it stays available under a path such
+  as `/v8/`.
+- For a new minor or major version (`X.Y.0`), it merges the branch `next`, which has the pages about the new features. A
+  patch version leaves `next` as it is.
+
+If the merge of `next` has conflicts, the workflow fails and changes nothing. Merge `main` into `next` with a pull request
+that resolves them, then run the workflow again.
 
 If you cannot run the workflow, do the same on a new branch, and open the pull request yourself:
 
 ```bash
 npm ci
-npm run archive-version   # Only for a new major version. Run it before the next command
+npm run archive-version   # Only for a new major version. Run it before the next commands
+git merge --no-ff origin/next   # Only for X.Y.0
+npm ci
 npm run release-version -- <VERSION>
 npm run build
 ```
-
-Pages about features of a new major version must be merged after this pull request. Otherwise, they get into the saved
-pages of the previous version.
 
 ## 2. Review and merge
 
@@ -40,11 +46,26 @@ pages of the previous version.
    - The workflow does not change the required versions in the text, such as "Kotlin 2.4.0 or later" in `overview`. If the
      release changes the minimum version of Kotlin, Java, or another tool, correct these pages on the same branch.
    - `archive/`: one new file for a new major version, and no change otherwise.
+   - For `X.Y.0`, the pages from `next`. Check that the released version really has the features they describe.
 2. If the workflow created the pull request, its checks wait until a person selects "Approve workflows to run" there.
-3. When the checks pass, ask the user to approve the merge, then merge. This publishes the site.
+3. When the checks pass, ask the user to approve the merge, then merge with a merge commit, not a
+   squash, so that Git knows that `next` is merged. This publishes the site.
 4. For v9, also change the redirect of `v8-0.komapper.org` (see `archive/README.md`).
 
-## 3. Verify
+## 3. Bring `next` up to date
+
+After a release of `X.Y.0`, `main` contains all of `next`. Move `next` to `main`, so that pages about the following
+version start from the published ones:
+
+```bash
+git fetch origin
+git push origin origin/main:refs/heads/next
+```
+
+If the push is rejected, somebody has added commits to `next` in the meantime. Merge `main` into `next` with a pull request
+instead.
+
+## 4. Verify
 
 1. The `deploy` job of the `Build` workflow on `main` succeeded.
 2. The version selector of https://www.komapper.org/ shows the new version. For a new major version, the previous
