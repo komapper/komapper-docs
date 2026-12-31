@@ -36,6 +36,9 @@ jobs:
           path: dist
           if-no-files-found: error
           retention-days: 30
+      # Used only by the release of a new major version, so check here that it still works.
+      - if: github.event_name == 'pull_request'
+        run: npm run archive-version
 
   infra:
     runs-on: ubuntu-latest

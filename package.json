@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/extract-archives.mjs",
     "preview": "astro preview",
+    "archive-version": "node scripts/archive-version.mjs",
     "release-version": "node scripts/release-version.mjs"
   },
   "dependencies": {

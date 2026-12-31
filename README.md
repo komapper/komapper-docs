@@ -25,6 +25,9 @@ Netlify serves https://www.komapper.org/ from version branches, such as `v8.0`. 
 It deploys `main` to the new hosting on AWS, https://d3m3y70tzkxa95.cloudfront.net/, which will replace Netlify.
 See [infra/README.md](infra/README.md).
 
-The release process is automated with a Claude Code skill: run `/release <komapper-version>`
-(e.g. `/release 8.1.0`) in Claude Code. See [.claude/skills/release/SKILL.md](.claude/skills/release/SKILL.md),
-which also describes each step for a manual release.
+To release the documentation of a new Komapper version, run the
+[Release workflow](https://github.com/komapper/komapper-docs/actions/workflows/release.yml) with the version, such as
+`8.1.0`. It opens a pull request. Select "Approve workflows to run" there to start the checks, then merge it.
+
+You can also run `/release 8.1.0` in Claude Code. See [.claude/skills/release/SKILL.md](.claude/skills/release/SKILL.md)
+for the details, including the steps for Netlify.

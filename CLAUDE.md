@@ -14,7 +14,8 @@ https://www.komapper.org/.
 npm ci
 npm run dev      # Development server at http://localhost:4321
 npm run build    # Build into dist/; fails on broken internal links and anchors
-npm run release-version -- <komapper> <kotlin> <ksp>  # Update the version numbers for a release
+npm run release-version -- <komapper>  # Update the version numbers for a release
+npm run archive-version  # Save the current version to archive/ before the release of a new major version
 ```
 
 Always run `npm run build` before committing.
@@ -27,7 +28,7 @@ Always run `npm run build` before committing.
 - `astro.config.mjs`: site settings and the sidebar
 - `src/components/`: overrides of Starlight components (version selector, footer), and components used in pages, such as `ChildPages` and `Supporters`
 - `versions.json`: current versions and the entries of the version selector
-- `archive/`: old versions as built files, which `npm run build` extracts into `dist/v2/` to `dist/v7/` (see
+- `archive/`: old versions as built files, which `npm run build` extracts into paths such as `dist/v7/` (see
   `archive/README.md`)
 - `public/`: files served as they are, including the hand-written `llms.txt`
 - `infra/`: AWS CDK app for the planned move from Netlify to S3 and CloudFront (see `infra/README.md`). Do not run
